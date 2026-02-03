@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Team | PSLWEB V2</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;800&family=Kanit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Reuse Variables from index.html (Best practice is to move this to style.css) */
+        :root { --gold: #D4AF37; --navy: #0F172A; --bg: #F8FAFC; --white: #FFFFFF; --border: #E2E8F0; --font-head: 'Rajdhani', sans-serif; --font-body: 'Kanit', sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); font-family: var(--font-body); color: var(--navy); padding-bottom: 80px; }
+
+        /* HEADER */
+        .page-header { background: var(--white); padding: 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .back-btn { display: flex; align-items: center; gap: 8px; font-weight: 700; text-decoration: none; color: var(--navy); }
+        .page-title { font-family: var(--font-head); font-weight: 800; font-size: 1.5rem; text-transform: uppercase; }
+
+        /* CONTAINER */
+        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+
+        /* CARDS */
+        .card { background: var(--white); border-radius: 16px; padding: 25px; margin-bottom: 25px; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .card-title { font-family: var(--font-head); font-weight: 700; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; }
+        
+        /* FORMS */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .form-group { margin-bottom: 15px; }
+        .form-label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: #64748B; }
+        .form-input { width: 100%; padding: 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-family: var(--font-body); }
+        .form-input:focus { border-color: var(--gold); outline: none; }
+
+        /* ROSTER LIST */
+        .roster-list { display: flex; flex-direction: column; gap: 10px; }
+        .player-item { display: flex; align-items: center; gap: 15px; padding: 10px; background: #F1F5F9; border-radius: 8px; animation: fadeIn 0.3s; }
+        .player-role { width: 40px; height: 40px; background: var(--navy); color: var(--gold); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem; }
+        .player-info { flex: 1; }
+        .player-ign { font-weight: 700; font-size: 1rem; }
+        .player-uid { font-size: 0.8rem; color: #64748B; }
+        .btn-remove { background: #fee2e2; color: #ef4444; border: none; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; }
+
+        /* BUTTONS */
+        .btn-primary { background: var(--navy); color: var(--white); padding: 12px 24px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .btn-primary:hover { background: var(--gold); }
+        .btn-outline { background: transparent; border: 2px dashed #CBD5E1; color: #64748B; width: 100%; padding: 15px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .btn-outline:hover { border-color: var(--gold); color: var(--gold); background: #FFFBEB; }
+
+        /* LOADING */
+        .loading-overlay { position: fixed; inset: 0; background: rgba(255,255,255,0.8); display: flex; justify-content: center; align-items: center; z-index: 999; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="loading-overlay" id="loader">
+        <i class="fa-solid fa-circle-notch fa-spin fa-2x" style="color:var(--gold);"></i>
+    </div>
+
+    <header class="page-header">
+        <a href="index.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> BACK TO DASHBOARD</a>
+        <div class="page-title">MY TEAM</div>
+    </header>
+
+    <div class="container">
+        
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-shield-halved"></i> TEAM INFORMATION</div>
+                <button class="btn-primary" onclick="saveTeamInfo()" id="btnSaveInfo">
+                    <i class="fa-solid fa-floppy-disk"></i> SAVE CHANGES
+                </button>
+            </div>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Team Name (ชื่อทีม)</label>
+                    <input type="text" id="teamName" class="form-input" placeholder="e.g. Bacon Time">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Team Tag (ตัวย่อ 3-4 ตัว)</label>
+                    <input type="text" id="teamTag" class="form-input" placeholder="e.g. BAC" maxlength="5">
+                </div>
+                <div class="form-group" style="grid-column: 1/-1;">
+                    <label class="form-label">Logo URL (ลิงก์รูปภาพ)</label>
+                    <input type="url" id="teamLogo" class="form-input" placeholder="https://...">
+                    <small style="color:#64748B;">*แนะนำให้ใช้ลิงก์จาก Discord หรือ Imgur ก่อน (ระบบอัปโหลดจะมาใน Phase ถัดไป)</small>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Facebook Page</label>
+                    <input type="url" id="socialFb" class="form-input" placeholder="https://facebook.com/...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Discord Contact (ID)</label>
+                    <input type="text" id="socialDc" class="form-input" placeholder="username#1234">
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-users"></i> ACTIVE ROSTER</div>
+                <span style="font-size:0.8rem; color:#64748B;" id="rosterCount">0/7 Players</span>
+            </div>
+
+            <div class="roster-list" id="rosterContainer">
+                </div>
+
+            <div style="margin-top: 20px;">
+                <button class="btn-outline" onclick="openAddPlayerModal()">
+                    <i class="fa-solid fa-plus"></i> ADD NEW PLAYER
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="playerModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; justify-content:center; align-items:center;">
+        <div style="background:white; padding:25px; border-radius:16px; width:90%; max-width:400px;">
+            <h3 style="font-family:var(--font-head); margin-bottom:15px;">ADD PLAYER</h3>
+            <div class="form-group">
+                <label class="form-label">In-Game Name (IGN)</label>
+                <input type="text" id="newIgn" class="form-input" placeholder="ชื่อในเกม">
+            </div>
+            <div class="form-group">
+                <label class="form-label">OpenID / UID</label>
+                <input type="text" id="newUid" class="form-input" placeholder="รหัสผู้เล่น">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Role / Position</label>
+                <select id="newRole" class="form-input">
+                    <option value="MAIN">Main Lineup</option>
+                    <option value="SUB">Substitute</option>
+                    <option value="CAP">Captain</option>
+                </select>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button class="btn-primary" style="flex:1; justify-content:center;" onclick="confirmAddPlayer()">ADD</button>
+                <button class="btn-primary" style="flex:1; justify-content:center; background:#E2E8F0; color:#0F172A;" onclick="closePlayerModal()">CANCEL</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/my-team.js"></script>
+</body>
+</html>

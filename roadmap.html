@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROADMAP 2026 | PSL LEAGUE</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;800&family=Kanit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <style>
+        /* THEME VARIABLES */
+        :root {
+            --gold: #D4AF37; --navy: #0F172A; --navy-dark: #020617;
+            --white: #FFFFFF; --gray: #94A3B8;
+            --rov: #111827; --mlbb: #F59E0B; --pubg: #F97316; --ff: #EF4444;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--navy-dark); font-family: 'Kanit', sans-serif; color: var(--white); padding-bottom: 50px; }
+
+        /* NAVBAR */
+        .navbar {
+            background: rgba(15, 23, 42, 0.95); padding: 15px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: sticky; top: 0; z-index: 100;
+            display: flex; justify-content: space-between; align-items: center;
+            backdrop-filter: blur(10px);
+        }
+        .brand { font-family: 'Rajdhani'; font-weight: 800; font-size: 1.5rem; letter-spacing: 1px; }
+        .brand span { color: var(--gold); }
+        .back-btn { color: var(--gray); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+
+        /* BANNER */
+        .banner-container {
+            width: 100%; max-width: 1200px; margin: 0 auto;
+            border-bottom: 4px solid var(--gold);
+        }
+        .banner-img { width: 100%; display: block; object-fit: cover; aspect-ratio: 1200/630; }
+
+        /* TIMELINE */
+        .container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+        
+        .section-header { text-align: center; margin-bottom: 40px; }
+        .main-title { 
+            font-family: 'Rajdhani'; font-weight: 800; font-size: 2.5rem; 
+            background: linear-gradient(to right, #fff, #94A3B8); -webkit-background-clip: text; color: transparent;
+        }
+        .sub-title { color: var(--gold); font-size: 1rem; letter-spacing: 2px; font-weight: 700; margin-top: 5px; }
+
+        .timeline { position: relative; padding-left: 30px; border-left: 2px solid rgba(212, 175, 55, 0.3); }
+        
+        .t-item { position: relative; margin-bottom: 40px; padding-left: 20px; }
+        .t-item::before {
+            content: ''; position: absolute; left: -36px; top: 5px;
+            width: 14px; height: 14px; background: var(--navy-dark);
+            border: 2px solid var(--gold); border-radius: 50%; z-index: 2;
+        }
+
+        .t-date { font-family: 'Rajdhani'; font-weight: 700; color: var(--gold); font-size: 1.4rem; margin-bottom: 10px; }
+        
+        .t-card {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px; padding: 15px; margin-bottom: 10px;
+            display: flex; gap: 15px; align-items: center; transition: 0.2s;
+        }
+        .t-card:hover { transform: translateX(5px); background: rgba(255,255,255,0.05); border-color: var(--gold); }
+
+        .game-badge {
+            width: 50px; height: 50px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            font-weight: 800; font-size: 0.7rem; color: white; flex-shrink: 0; text-align: center; line-height: 1.2;
+        }
+        .bg-rov { background: linear-gradient(135deg, #1e3a8a, #111827); border: 1px solid #3b82f6; }
+        .bg-mlbb { background: linear-gradient(135deg, #d97706, #78350f); border: 1px solid #fbbf24; }
+        .bg-pubg { background: linear-gradient(135deg, #ea580c, #7c2d12); border: 1px solid #f97316; }
+        .bg-ff { background: linear-gradient(135deg, #dc2626, #7f1d1d); border: 1px solid #ef4444; }
+        .bg-all { background: linear-gradient(135deg, #D4AF37, #785c08); border: 1px solid #fff; color: var(--navy); }
+
+        .t-info { flex: 1; }
+        .t-name { font-weight: 700; font-size: 1rem; color: white; margin-bottom: 2px; }
+        .t-prize { font-family: 'Rajdhani'; color: #4ade80; font-weight: 700; font-size: 0.9rem; }
+        .t-tag { font-size: 0.7rem; padding: 2px 8px; border-radius: 4px; background: rgba(255,255,255,0.1); color: #cbd5e1; margin-left: 5px; }
+
+        .league-label {
+            display: inline-block; font-size: 0.7rem; font-weight: 700; 
+            padding: 4px 10px; border-radius: 20px; margin-bottom: 5px;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .lbl-pro { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.4); }
+        .lbl-amateur { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4); }
+        .lbl-inter { background: linear-gradient(90deg, #D4AF37, #F9E79F); color: var(--navy-dark); font-weight: 800; border: none; }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand">PSL <span>ROADMAP</span></div>
+        <a href="index.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> BACK</a>
+    </nav>
+
+    <div class="banner-container">
+        <img id="roadmapBanner" src="https://placehold.co/1200x630/0F172A/D4AF37?text=LOADING..." class="banner-img">
+    </div>
+
+    <div class="container">
+        <div class="section-header animate__animated animate__fadeInDown">
+            <h1 class="main-title">TOURNAMENTS 2026</h1>
+            <div class="sub-title">BEYOND GLORY</div>
+            <div style="margin-top:10px; font-size:0.9rem; color:#94A3B8;">Weekly Prize Pool Total: <span style="color:#4ade80; font-weight:bold;">52,000 THB</span></div>
+        </div>
+
+        <div class="timeline animate__animated animate__fadeInUp">
+            
+            <div class="t-item">
+                <div class="t-date">FEB - MAR</div>
+                
+                <div class="t-card">
+                    <div class="game-badge bg-mlbb">MLBB</div>
+                    <div class="t-info">
+                        <span class="league-label lbl-pro">THAILAND PRO</span>
+                        <div class="t-name">MCS ONE TOURNAMENT</div>
+                        <div class="t-prize">PRIZE: 13,000 THB <span class="t-tag">Qualifier & Main</span></div>
+                    </div>
+                </div>
+
+                <div class="t-card">
+                    <div class="game-badge bg-rov">RoV</div>
+                    <div class="t-info">
+                        <span class="league-label lbl-pro">THAILAND PRO</span>
+                        <div class="t-name">ACS ONE TOURNAMENT</div>
+                        <div class="t-prize">PRIZE: 13,000 THB <span class="t-tag">Qualifier & Main</span></div>
+                    </div>
+                </div>
+
+                <div class="t-card">
+                    <div class="game-badge bg-rov">RoV</div>
+                    <div class="t-info">
+                        <span class="league-label lbl-amateur">AMATEUR LEAGUE</span>
+                        <div class="t-name">AWM CS1 & CS2</div>
+                        <div class="t-prize">PRIZE: 8,000 THB (x2)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="t-item">
+                <div class="t-date">APR - MAY</div>
+                
+                <div class="t-card">
+                    <div class="game-badge bg-ff">FF</div>
+                    <div class="t-info">
+                        <span class="league-label lbl-pro">THAILAND PRO</span>
+                        <div class="t-name">FFPL SUMMER PROGRAM</div>
+                        <div class="t-prize">PRIZE: 50,000 THB</div>
+                    </div>
+                </div>
+
+                <div class="t-card">
+                    <div class="game-badge bg-pubg">PUBG</div>
+                    <div class="t-info">
+                        <span class="league-label lbl-pro">THAILAND PRO</span>
+                        <div class="t-name">PGAL SUMMER</div>
+                        <div class="t-prize">PRIZE: 15,000 THB</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="t-item">
+                <div class="t-date">JUN - JUL</div>
+                
+                <div class="t-card">
+                    <div class="game-badge bg-mlbb">MLBB</div>
+                    <div class="t-info">
+                        <span class="league-label lbl-pro">THAILAND PRO</span>
+                        <div class="t-name">MCS ONE / MCS SEC</div>
+                        <div class="t-prize">PRIZE: 13,000 THB <span class="t-tag">Qualifier</span></div>
+                    </div>
+                </div>
+
+                <div class="t-card">
+                    <div class="game-badge bg-rov">RoV</div>
+                    <div class="t-info">
+                        <span class="league-label lbl-pro">THAILAND PRO</span>
+                        <div class="t-name">ACS SEC</div>
+                        <div class="t-prize">PRIZE: 13,000 THB</div>
+                    </div>
+                </div>
+
+                 <div class="t-card">
+                    <div class="game-badge bg-rov">RoV</div>
+                    <div class="t-info">
+                        <span class="league-label lbl-amateur">AMATEUR LEAGUE</span>
+                        <div class="t-name">AWM CS3 & CS4</div>
+                        <div class="t-prize">PRIZE: 8,000 THB (x2)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="t-item">
+                <div class="t-date">SPECIAL EVENT</div>
+                <div class="t-card" style="border-color:var(--gold); background:rgba(212, 175, 55, 0.1);">
+                    <div class="game-badge bg-rov">CHESS</div>
+                    <div class="t-info">
+                        <span class="league-label lbl-amateur">MID SEASON CUP</span>
+                        <div class="t-name">AOV CARANO CHESS</div>
+                        <div class="t-prize">PRIZE POOL: 30,000 THB</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="t-item">
+                <div class="t-date">AUG - SEP</div>
+                
+                <div class="t-card">
+                    <div class="game-badge bg-ff">FF</div>
+                    <div class="t-info">
+                        <span class="league-label lbl-pro">THAILAND PRO</span>
+                        <div class="t-name">FFPL WINTER PROGRAM</div>
+                        <div class="t-prize">PRIZE: 50,000 THB</div>
+                    </div>
+                </div>
+
+                <div class="t-card">
+                    <div class="game-badge bg-pubg">PUBG</div>
+                    <div class="t-info">
+                        <span class="league-label lbl-pro">THAILAND PRO</span>
+                        <div class="t-name">PGAL WINTER</div>
+                        <div class="t-prize">PRIZE: 15,000 THB</div>
+                    </div>
+                </div>
+
+                <div class="t-card">
+                    <div class="game-badge bg-rov">RoV</div>
+                    <div class="t-info">
+                        <span class="league-label lbl-pro">THAILAND PRO</span>
+                        <div class="t-name">ACS THR</div>
+                        <div class="t-prize">PRIZE: 13,000 THB</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="t-item">
+                <div class="t-date" style="color:#fff; text-shadow:0 0 10px rgba(255,255,255,0.5);">NOV - DEC</div>
+                
+                <div class="t-card" style="background: linear-gradient(45deg, #0F172A, #1e293b); border: 2px solid var(--gold);">
+                    <div class="game-badge bg-all"><i class="fa-solid fa-earth-americas"></i></div>
+                    <div class="t-info">
+                        <span class="league-label lbl-inter">INTERNATIONAL CUP</span>
+                        <div class="t-name" style="font-size:1.2rem; margin-bottom:5px;">PRO INTERNATIONAL CUP</div>
+                        <div style="font-size:0.8rem; color:#cbd5e1; line-height:1.4;">
+                            • AOV Grand Championship<br>
+                            • AOV Women Championship<br>
+                            • MLBB International<br>
+                            • PUBGM Grand Championship<br>
+                            • FreeFire International
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC450kePwL6FdVXUSVli0bEP3DdnQs0qzU",
+            authDomain: "psl-esport.firebaseapp.com",
+            projectId: "psl-esport",
+            storageBucket: "psl-esport.firebasestorage.app",
+            messagingSenderId: "225108570173",
+            appId: "1:225108570173:web:b6483c02368908f3783a54"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // ดึงรูปจาก Admin มาแสดง
+        async function loadRoadmapImage() {
+            try {
+                const docSnap = await getDoc(doc(db, "system", "roadmap"));
+                if (docSnap.exists() && docSnap.data().imgUrl) {
+                    document.getElementById('roadmapBanner').src = docSnap.data().imgUrl;
+                }
+            } catch (e) {
+                console.error("Error loading banner:", e);
+            }
+        }
+
+        loadRoadmapImage();
+    </script>
+
+</body>
+</html>

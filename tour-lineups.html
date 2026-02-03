@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PARTICIPANTS | PSL</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;800&family=Kanit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <style>
+        :root { --gold: #D4AF37; --navy: #0F172A; --bg: #F8FAFC; --white: #FFFFFF; --border: #E2E8F0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); font-family: 'Kanit', sans-serif; color: var(--navy); padding-bottom: 80px; }
+
+        .navbar { background: rgba(255,255,255,0.95); padding: 15px 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
+        .brand { font-family: 'Rajdhani'; font-weight: 800; font-size: 1.5rem; } .brand span { color: var(--gold); }
+        .back-btn { text-decoration: none; color: #64748B; font-weight: 600; font-size: 0.9rem; }
+
+        /* HEADER */
+        .tour-header { background: var(--navy); color: white; padding: 40px 20px; text-align: center; border-bottom: 4px solid var(--gold); margin-bottom: 30px; }
+        .tour-title { font-family: 'Rajdhani'; font-weight: 800; font-size: 2rem; line-height: 1.2; margin-bottom: 5px; }
+        .tour-count { background: rgba(255,255,255,0.1); padding: 4px 15px; border-radius: 20px; font-size: 0.9rem; display: inline-block; margin-top: 10px; }
+
+        .container { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+
+        /* TEAM CARD */
+        .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        
+        .team-card { 
+            background: white; border-radius: 16px; border: 1px solid var(--border); 
+            overflow: hidden; transition: 0.2s; 
+        }
+        .team-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.05); border-color: var(--gold); }
+
+        .tc-head { 
+            background: #F1F5F9; padding: 15px; display: flex; align-items: center; gap: 15px; 
+            border-bottom: 1px solid var(--border); cursor: pointer;
+        }
+        .tc-logo { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; background: white; border: 2px solid white; }
+        .tc-name { font-weight: 700; font-size: 1.1rem; color: var(--navy); }
+        .tc-tag { font-size: 0.8rem; color: #64748B; background: white; padding: 2px 6px; border-radius: 4px; font-weight: 600; margin-left: 5px; }
+
+        /* ROSTER LIST */
+        .roster-box { padding: 15px; }
+        .r-item { display: flex; justify-content: space-between; font-size: 0.9rem; padding: 8px 0; border-bottom: 1px dashed #eee; }
+        .r-item:last-child { border-bottom: none; }
+        .r-ign { font-weight: 600; color: #334155; }
+        .r-uid { font-size: 0.8rem; color: #94A3B8; font-family: monospace; }
+        
+        .role-cap { color: #D4AF37; font-weight: 800; margin-right: 5px; }
+
+        /* LOADING */
+        .loading { text-align: center; padding: 50px; color: #94A3B8; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand">PSL <span>ROSTERS</span></div>
+        <a href="lineup-hub.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> BACK</a>
+    </nav>
+
+    <div class="tour-header">
+        <div class="tour-title" id="tTitle">LOADING...</div>
+        <div class="tour-count" id="tCount">0 TEAMS QUALIFIED</div>
+    </div>
+
+    <div class="container">
+        <div id="teamGrid" class="team-grid">
+            <div class="loading"><i class="fa-solid fa-circle-notch fa-spin"></i> Loading Data...</div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, getDocs, query, where, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // CONFIG (ใส่ Config เดิมของคุณ)
+        const firebaseConfig = {
+            apiKey: "AIzaSyC450kePwL6FdVXUSVli0bEP3DdnQs0qzU",
+            authDomain: "psl-esport.firebaseapp.com",
+            projectId: "psl-esport",
+            storageBucket: "psl-esport.firebasestorage.app",
+            messagingSenderId: "225108570173",
+            appId: "1:225108570173:web:b6483c02368908f3783a54"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const tourId = urlParams.get('id');
+
+        async function init() {
+            if(!tourId) { alert("Tournament ID Missing"); window.location.href='lineup-hub.html'; return; }
+
+            try {
+                // 1. Get Tour Info
+                const tourSnap = await getDoc(doc(db, "tournaments", tourId));
+                if(tourSnap.exists()) {
+                    document.getElementById('tTitle').innerText = tourSnap.data().title;
+                }
+
+                // 2. Get Approved Teams from Registrations
+                const q = query(
+                    collection(db, "registrations"), 
+                    where("tournamentId", "==", tourId),
+                    where("status", "==", "approved") 
+                );
+                const snapshot = await getDocs(q);
+                
+                document.getElementById('tCount').innerText = snapshot.size + " TEAMS QUALIFIED";
+                
+                const grid = document.getElementById('teamGrid');
+                grid.innerHTML = '';
+
+                if(snapshot.empty) {
+                    grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:#94A3B8;">
+                        <i class="fa-solid fa-ghost" style="font-size:2rem; margin-bottom:10px;"></i><br>
+                        ยังไม่มีทีมที่ผ่านการอนุมัติในรายการนี้
+                    </div>`;
+                    return;
+                }
+
+                // 3. Process Each Team (With Intelligent Fallback)
+                for (const d of snapshot.docs) {
+                    const reg = d.data();
+                    
+                    // ค่าเริ่มต้นจากใบสมัคร
+                    let teamName = reg.teamName || "Unknown Team";
+                    let teamTag = reg.teamTag || ""; 
+                    let logoUrl = "https://placehold.co/50?text=" + teamName.charAt(0);
+                    let roster = reg.roster || [];
+                    let targetLink = '#';
+
+                    // --- 🧠 ระบบ Auto-Link: ค้นหาข้อมูลจริงจากชื่อทีม ---
+                    try {
+                        const qTeam = query(collection(db, "teams"), where("teamName", "==", teamName));
+                        const teamSnap = await getDocs(qTeam);
+                        
+                        if (!teamSnap.empty) {
+                            const master = teamSnap.docs[0].data();
+                            const masterId = teamSnap.docs[0].id;
+                            
+                            // อัปเดตข้อมูลจาก Master Profile ถ้ามี
+                            if (master.logo) logoUrl = master.logo; // ดึงโลโก้จริงมาใช้
+                            if (!teamTag) teamTag = master.tag || ""; // ถ้า Tag ในใบสมัครหาย ให้ใช้จาก Master
+                            if (roster.length === 0) roster = master.roster || []; // ถ้า Roster หาย ให้ใช้จาก Master
+                            
+                            targetLink = `team.html?id=${masterId}`;
+                        }
+                    } catch (err) { console.log("Fallback logic error:", err); }
+                    // -----------------------------------------------------
+
+                    // สร้าง HTML รายชื่อผู้เล่น
+                    let rosterHtml = '';
+                    if(roster && roster.length > 0) {
+                        roster.forEach((p, idx) => {
+                            // ถ้า role เป็น Captain หรือเป็นคนแรกในลิสต์
+                            const isCap = (p.role === 'Captain' || idx === 0); 
+                            rosterHtml += `
+                                <div class="r-item">
+                                    <span class="r-ign">${isCap ? '<i class="fa-solid fa-crown role-cap"></i>' : ''} ${p.ign}</span>
+                                    <span class="r-uid">UID: ${p.uid || '-'}</span>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        rosterHtml = '<div style="text-align:center; color:#ccc; padding:10px;">No roster info available</div>';
+                    }
+
+                    // สร้างการ์ดแสดงผล
+                    grid.innerHTML += `
+                        <div class="team-card animate__animated animate__fadeInUp">
+                            <div class="tc-head" onclick="location.href='${targetLink}'">
+                                <img src="${logoUrl}" class="tc-logo" onerror="this.src='https://placehold.co/50'">
+                                <div>
+                                    <div class="tc-name">${teamName}</div>
+                                    <span class="tc-tag">${teamTag}</span>
+                                </div>
+                            </div>
+                            <div class="roster-box">
+                                ${rosterHtml}
+                            </div>
+                        </div>
+                    `;
+                }
+
+            } catch(e) {
+                console.error(e);
+                document.getElementById('teamGrid').innerHTML = '<div style="text-align:center; color:red;">Error loading data</div>';
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>

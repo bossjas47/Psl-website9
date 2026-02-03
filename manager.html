@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLUB MANAGER | PSL V2</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;800&family=Kanit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <style>
+        :root { --gold: #D4AF37; --navy: #0F172A; --bg: #F8FAFC; --white: #FFFFFF; }
+        body { background: var(--bg); font-family: 'Kanit', sans-serif; color: var(--navy); padding-bottom: 80px; margin:0; }
+        
+        /* NAVBAR */
+        .navbar { background: var(--white); padding: 15px 20px; border-bottom: 1px solid #E2E8F0; position: sticky; top: 0; z-index: 100; display:flex; justify-content:space-between; align-items:center; }
+        .brand { font-family: 'Rajdhani'; font-weight: 800; font-size: 1.5rem; }
+        
+        .btn-profile-nav {
+            background: #F1F5F9; color: var(--navy); text-decoration: none;
+            padding: 8px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: 700;
+            display: flex; align-items: center; gap: 8px; border: 1px solid #E2E8F0;
+            transition: 0.2s;
+        }
+        .btn-profile-nav:hover { background: var(--navy); color: var(--gold); border-color: var(--navy); }
+        
+        .container { max-width: 600px; margin: 20px auto; padding: 0 20px; }
+        
+        /* MODE SWITCHER */
+        .mode-switcher {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 25px;
+            background: white;
+            padding: 5px;
+            border-radius: 12px;
+            border: 1px solid #E2E8F0;
+        }
+        .mode-btn {
+            padding: 12px;
+            border: none;
+            background: transparent;
+            border-radius: 8px;
+            font-family: 'Rajdhani';
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #64748B;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .mode-btn.active {
+            background: var(--navy);
+            color: var(--gold);
+            box-shadow: 0 2px 8px rgba(15,23,42,0.2);
+        }
+        .mode-btn:hover:not(.active) {
+            background: #F1F5F9;
+        }
+
+        /* TEAM LIST CARDS */
+        .team-card, .club-card {
+            background: white; border-radius: 16px; padding: 15px;
+            display: flex; align-items: center; gap: 15px;
+            border: 1px solid #E2E8F0; margin-bottom: 15px;
+            cursor: pointer; transition: 0.2s; position: relative;
+        }
+        .team-card:hover, .club-card:hover { 
+            transform: translateY(-3px); border-color: var(--gold); 
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05); 
+        }
+        .tc-img { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #E2E8F0; background: #F1F5F9; }
+        .club-img { width: 60px; height: 60px; border-radius: 12px; object-fit: cover; border: 2px solid #E2E8F0; background: #F1F5F9; }
+        .tc-info { flex: 1; }
+        .tc-name { font-weight: 700; font-size: 1.1rem; }
+        .tc-meta { font-size: 0.8rem; color: #64748B; display: flex; gap: 10px; align-items: center; }
+        .club-badge {
+            background: var(--gold); color: var(--navy);
+            padding: 2px 8px; border-radius: 4px;
+            font-size: 0.7rem; font-weight: 700;
+        }
+        
+        .btn-add {
+            background: var(--navy); color: white; border: none; width: 100%;
+            padding: 15px; border-radius: 12px; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            margin-bottom: 20px; transition: 0.2s;
+        }
+        .btn-add:hover { background: var(--gold); color: var(--navy); }
+        .btn-add.club-mode { background: var(--gold); color: var(--navy); }
+        .btn-add.club-mode:hover { background: var(--navy); color: var(--gold); }
+
+        /* EDITOR FORM */
+        .editor-section, .club-editor-section { display: none; }
+        .card { background: white; padding: 25px; border-radius: 16px; border: 1px solid #E2E8F0; margin-bottom: 20px; }
+        .form-label { font-weight: 600; font-size: 0.9rem; color: #64748B; margin-bottom: 5px; display: block; }
+        .form-input, .form-textarea { 
+            width: 100%; padding: 12px; border: 1px solid #E2E8F0; 
+            border-radius: 8px; font-family: 'Kanit'; box-sizing: border-box; 
+            transition: 0.2s; 
+        }
+        .form-input:focus, .form-textarea:focus { outline: none; border-color: var(--gold); }
+        .form-textarea { min-height: 80px; resize: vertical; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; font-family:'Rajdhani'; }
+        
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        .btn-save { width: 100%; background: var(--gold); color: var(--navy); border: none; padding: 15px; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .btn-save:hover { background: #B8941F; }
+        .btn-del { width: 100%; background: #EF4444; color: white; border: none; padding: 15px; border-radius: 12px; font-weight: 700; cursor: pointer; margin-top: 10px; transition: 0.2s; }
+        .btn-del:hover { background: #DC2626; }
+        
+        /* Preview Logo */
+        .logo-preview-box { 
+            width: 100px; height: 100px; border-radius: 50%; 
+            border: 2px dashed #E2E8F0; margin: 10px auto; 
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; background: #F8FAFC;
+        }
+        .club-logo-preview { border-radius: 12px !important; }
+        .logo-preview-box img { width: 100%; height: 100%; object-fit: cover; }
+        .logo-placeholder { color: #94A3B8; font-size: 2rem; }
+        
+        /* Section Header */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .section-title {
+            font-family: 'Rajdhani';
+            font-weight: 800;
+            font-size: 1.5rem;
+        }
+        .section-subtitle {
+            font-size: 0.85rem;
+            color: #64748B;
+            margin-top: 2px;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: white; border-top: 1px solid #E2E8F0; display: flex; justify-content: space-around; padding: 12px 0; z-index: 100; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #94A3B8; text-decoration: none; font-size: 0.7rem; }
+        .nav-item.active { color: var(--navy); }
+        .nav-item i { font-size: 1.4rem; margin-bottom: 4px; }
+
+        /* Empty State */
+        .empty-state { text-align: center; color: #94A3B8; margin-top: 50px; }
+        .empty-state i { font-size: 3rem; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand">CLUB <span>MANAGER</span></div>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <a href="profile.html" class="btn-profile-nav">
+                <i class="fa-solid fa-user-circle"></i> PROFILE
+            </a>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <!-- MODE SWITCHER -->
+        <div class="mode-switcher">
+            <button class="mode-btn active" onclick="switchMode('team')" id="btnTeamMode">
+                <i class="fa-solid fa-users"></i> MY TEAMS
+            </button>
+            <button class="mode-btn" onclick="switchMode('club')" id="btnClubMode">
+                <i class="fa-solid fa-building"></i> MY CLUBS
+            </button>
+        </div>
+
+        <!-- TEAM VIEW -->
+        <div id="teamView">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">MY TEAMS</div>
+                    <div class="section-subtitle">จัดการทีมแข่งขันของคุณ</div>
+                </div>
+            </div>
+            
+            <button class="btn-add" onclick="openEditor()">
+                <i class="fa-solid fa-plus"></i> CREATE NEW TEAM
+            </button>
+
+            <div id="teamListContainer">
+                <div style="text-align:center; padding:40px; color:#94A3B8;">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i> Loading...
+                </div>
+            </div>
+        </div>
+
+        <!-- CLUB VIEW -->
+        <div id="clubView" style="display:none;">
+            <div class="section-header">
+                <div>
+                    <div class="section-title">MY CLUBS</div>
+                    <div class="section-subtitle">จัดการสังกัด/ตี้ ของคุณ</div>
+                </div>
+            </div>
+            
+            <button class="btn-add club-mode" onclick="openClubEditor()">
+                <i class="fa-solid fa-plus"></i> CREATE NEW CLUB
+            </button>
+
+            <div id="clubListContainer">
+                <div style="text-align:center; padding:40px; color:#94A3B8;">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i> Loading...
+                </div>
+            </div>
+        </div>
+
+        <!-- TEAM EDITOR -->
+        <div id="editorView" class="editor-section animate__animated animate__fadeInRight">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h2 style="font-family:'Rajdhani'; font-weight:800;" id="editorTitle">CREATE TEAM</h2>
+                <button onclick="closeEditor()" style="background:none; border:none; font-size:1rem; cursor:pointer; color:#64748B;">CANCEL</button>
+            </div>
+            
+            <input type="hidden" id="editDocId"> 
+            
+            <div class="card">
+                <div class="form-group" style="margin-bottom:15px;">
+                    <label class="form-label">Game Title</label>
+                    <select id="teamGame" class="form-input" onchange="updateLogoPreview()">
+                        <option value="RoV">Arena of Valor (RoV)</option>
+                        <option value="MLBB">Mobile Legends (MLBB)</option>
+                        <option value="PUBG">PUBG Mobile</option>
+                        <option value="FreeFire">Free Fire</option>
+                        <option value="VALORANT">VALORANT</option>
+                    </select>
+                </div>
+                
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label class="form-label">Team Name</label>
+                        <input type="text" id="teamName" class="form-input" placeholder="Ex. Bacon Time">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tag</label>
+                        <input type="text" id="teamTag" class="form-input" placeholder="Ex. BAC">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top:15px;">
+                    <label class="form-label">Logo URL <span style="color:#94A3B8; font-weight:400;">(ถ้าไม่ใส่จะใช้รูปเริ่มต้น)</span></label>
+                    <input type="text" id="teamLogo" class="form-input" placeholder="https://..." oninput="updateLogoPreview()">
+                    
+                    <div class="logo-preview-box" id="logoPreviewBox">
+                        <i class="fa-solid fa-image logo-placeholder" id="logoPlaceholder"></i>
+                        <img id="logoPreviewImg" style="display:none;" onerror="this.style.display='none'; document.getElementById('logoPlaceholder').style.display='block';">
+                    </div>
+                    <div style="text-align:center; font-size:0.75rem; color:#94A3B8; margin-top:5px;">Preview</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h4 style="margin-bottom:15px; color:var(--navy); border-bottom:1px solid #eee; padding-bottom:10px;">STARTING LINEUP</h4>
+                <div style="margin-bottom:15px;">
+                    <span class="badge" style="background:#FFD700; color:#000;">CAPTAIN</span>
+                    <div class="grid-2" style="margin-top:8px;">
+                        <input id="p1_ign" class="form-input" placeholder="IGN">
+                        <input id="p1_uid" class="form-input" placeholder="UID">
+                    </div>
+                </div>
+                <div class="grid-2" style="row-gap:15px;">
+                    <div>
+                        <span class="badge" style="background:#0F172A; color:white;">P2</span>
+                        <input id="p2_ign" class="form-input" placeholder="IGN" style="margin-top:5px;"> 
+                        <input id="p2_uid" class="form-input" placeholder="UID" style="margin-top:5px;">
+                    </div>
+                    <div>
+                        <span class="badge" style="background:#0F172A; color:white;">P3</span>
+                        <input id="p3_ign" class="form-input" placeholder="IGN" style="margin-top:5px;"> 
+                        <input id="p3_uid" class="form-input" placeholder="UID" style="margin-top:5px;">
+                    </div>
+                    <div>
+                        <span class="badge" style="background:#0F172A; color:white;">P4</span>
+                        <input id="p4_ign" class="form-input" placeholder="IGN" style="margin-top:5px;"> 
+                        <input id="p4_uid" class="form-input" placeholder="UID" style="margin-top:5px;">
+                    </div>
+                    <div>
+                        <span class="badge" style="background:#0F172A; color:white;">P5</span>
+                        <input id="p5_ign" class="form-input" placeholder="IGN" style="margin-top:5px;"> 
+                        <input id="p5_uid" class="form-input" placeholder="UID" style="margin-top:5px;">
+                    </div>
+                </div>
+
+                <h4 style="margin-top:25px; margin-bottom:15px; color:#64748B; border-bottom:1px solid #eee; padding-bottom:10px;">SUBSTITUTES</h4>
+                <div class="grid-2" style="row-gap:15px;">
+                    <div>
+                        <span class="badge" style="background:#94A3B8; color:white;">S1</span>
+                        <input id="s1_ign" class="form-input" placeholder="Sub IGN" style="margin-top:5px;"> 
+                        <input id="s1_uid" class="form-input" placeholder="UID" style="margin-top:5px;">
+                    </div>
+                    <div>
+                        <span class="badge" style="background:#94A3B8; color:white;">S2</span>
+                        <input id="s2_ign" class="form-input" placeholder="Sub IGN" style="margin-top:5px;"> 
+                        <input id="s2_uid" class="form-input" placeholder="UID" style="margin-top:5px;">
+                    </div>
+                    <div>
+                        <span class="badge" style="background:#94A3B8; color:white;">S3</span>
+                        <input id="s3_ign" class="form-input" placeholder="Sub IGN" style="margin-top:5px;"> 
+                        <input id="s3_uid" class="form-input" placeholder="UID" style="margin-top:5px;">
+                    </div>
+                </div>
+            </div>
+
+            <button id="btnSave" class="btn-save" onclick="saveTeam()">SAVE TEAM</button>
+            <button id="btnDel" class="btn-del" onclick="deleteMyTeam()" style="display:none;">DELETE TEAM</button>
+        </div>
+
+        <!-- CLUB EDITOR -->
+        <div id="clubEditorView" class="club-editor-section animate__animated animate__fadeInRight">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h2 style="font-family:'Rajdhani'; font-weight:800;" id="clubEditorTitle">CREATE CLUB</h2>
+                <button onclick="closeClubEditor()" style="background:none; border:none; font-size:1rem; cursor:pointer; color:#64748B;">CANCEL</button>
+            </div>
+            
+            <input type="hidden" id="editClubDocId"> 
+            
+            <div class="card">
+                <div class="form-group" style="margin-bottom:15px;">
+                    <label class="form-label">Club Name <span style="color:#EF4444;">*</span></label>
+                    <input type="text" id="clubName" class="form-input" placeholder="ชื่อสังกัด เช่น PSL Esports">
+                </div>
+                
+                <div class="form-group" style="margin-bottom:15px;">
+                    <label class="form-label">Club Tag <span style="color:#64748B; font-size:0.8rem;">(สั้นๆ 2-5 ตัวอักษร)</span></label>
+                    <input type="text" id="clubTag" class="form-input" placeholder="เช่น PSL">
+                </div>
+
+                <div class="form-group" style="margin-bottom:15px;">
+                    <label class="form-label">Primary Game</label>
+                    <select id="clubGame" class="form-input" onchange="updateClubLogoPreview()">
+                        <option value="Multi">Multi-Games (หลายเกม)</option>
+                        <option value="RoV">Arena of Valor (RoV)</option>
+                        <option value="MLBB">Mobile Legends (MLBB)</option>
+                        <option value="PUBG">PUBG Mobile</option>
+                        <option value="FreeFire">Free Fire</option>
+                        <option value="VALORANT">VALORANT</option>
+                        <option value="FC25">EA FC 25</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom:15px;">
+                    <label class="form-label">Club Logo <span style="color:#94A3B8; font-weight:400;">(ถ้าไม่ใส่จะใช้รูปเริ่มต้น)</span></label>
+                    <input type="text" id="clubLogo" class="form-input" placeholder="https://..." oninput="updateClubLogoPreview()">
+                    
+                    <div class="logo-preview-box club-logo-preview" id="clubLogoPreviewBox">
+                        <i class="fa-solid fa-building logo-placeholder" id="clubLogoPlaceholder"></i>
+                        <img id="clubLogoPreviewImg" style="display:none;" onerror="this.style.display='none'; document.getElementById('clubLogoPlaceholder').style.display='block';">
+                    </div>
+                    <div style="text-align:center; font-size:0.75rem; color:#94A3B8; margin-top:5px;">Preview</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Description <span style="color:#64748B; font-size:0.8rem;">(แนะนำสังกัดสั้นๆ)</span></label>
+                    <textarea id="clubDesc" class="form-textarea" placeholder="เช่น สังกัด PSL รับสมัครผู้เล่นแข่งขันระดับแพลตตินั่มขึ้นไป..."></textarea>
+                </div>
+            </div>
+
+            <div class="card">
+                <h4 style="margin-bottom:15px; color:var(--navy); border-bottom:1px solid #eee; padding-bottom:10px;">CONTACT & SOCIAL</h4>
+                
+                <div class="form-group" style="margin-bottom:12px;">
+                    <label class="form-label"><i class="fa-brands fa-discord" style="color:#5865F2;"></i> Discord</label>
+                    <input type="text" id="clubDiscord" class="form-input" placeholder="https://discord.gg/... หรือ username">
+                </div>
+                
+                <div class="form-group" style="margin-bottom:12px;">
+                    <label class="form-label"><i class="fa-brands fa-facebook" style="color:#1877F2;"></i> Facebook Page/Group</label>
+                    <input type="text" id="clubFacebook" class="form-input" placeholder="https://facebook.com/...">
+                </div>
+                
+                <div class="form-group" style="margin-bottom:12px;">
+                    <label class="form-label"><i class="fa-brands fa-line" style="color:#00C300;"></i> Line OA/Group</label>
+                    <input type="text" id="clubLine" class="form-input" placeholder="Line ID หรือลิงก์">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label"><i class="fa-solid fa-globe" style="color:#64748B;"></i> Website/Link</label>
+                    <input type="text" id="clubWebsite" class="form-input" placeholder="https://...">
+                </div>
+            </div>
+
+            <div class="card">
+                <h4 style="margin-bottom:15px; color:#64748B; border-bottom:1px solid #eee; padding-bottom:10px;">CLUB SETTINGS</h4>
+                
+                <div class="form-group" style="margin-bottom:12px;">
+                    <label class="form-label">Recruiting Status</label>
+                    <select id="clubRecruiting" class="form-input">
+                        <option value="open">🟢 รับสมาชิกเพิ่ม (Open)</option>
+                        <option value="closed">🔴 ปิดรับสมาชิก (Closed)</option>
+                        <option value="full">🟡 สมาชิกเต็ม (Full)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Requirements <span style="color:#64748B; font-size:0.8rem;">(คุณสมบัติผู้สมัคร)</span></label>
+                    <input type="text" id="clubReq" class="form-input" placeholder="เช่น Rank Diamond+, อายุ 16+, มีไมค์">
+                </div>
+            </div>
+
+            <button id="btnSaveClub" class="btn-save" onclick="saveClub()" style="background: var(--gold);">SAVE CLUB</button>
+            <button id="btnDelClub" class="btn-del" onclick="deleteMyClub()" style="display:none;">DELETE CLUB</button>
+        </div>
+
+    </div>
+
+    <div class="bottom-nav">
+        <a href="index.html" class="nav-item"><i class="fa-solid fa-house"></i><span>Home</span></a>
+        <a href="scrims.html" class="nav-item"><i class="fa-solid fa-handshake-simple"></i><span>Scrims</span></a>
+        <a href="tournaments.html" class="nav-item"><i class="fa-solid fa-trophy"></i><span>Tourney</span></a>
+        <a href="#" class="nav-item active"><i class="fa-solid fa-user-gear"></i><span>Manage</span></a>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, query, where, getDocs, doc, getDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC450kePwL6FdVXUSVli0bEP3DdnQs0qzU",
+            authDomain: "psl-esport.firebaseapp.com",
+            projectId: "psl-esport",
+            storageBucket: "psl-esport.firebasestorage.app",
+            messagingSenderId: "225108570173",
+            appId: "1:225108570173:web:b6483c02368908f3783a54"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        let currentUser = null;
+        let myTeams = [];
+        let myClubs = [];
+        let currentMode = 'team';
+
+        // Default Logos
+        const DEFAULT_LOGOS = {
+            'RoV': 'https://placehold.co/60/D4AF37/FFFFFF?text=RoV',
+            'MLBB': 'https://placehold.co/60/0F172A/FFD700?text=MLBB',
+            'PUBG': 'https://placehold.co/60/FFA500/FFFFFF?text=PUBG',
+            'FreeFire': 'https://placehold.co/60/FF4500/FFFFFF?text=FF',
+            'VALORANT': 'https://placehold.co/60/FF4655/FFFFFF?text=VAL',
+            'FC25': 'https://placehold.co/60/2563EB/FFFFFF?text=FC25',
+            'Multi': 'https://placehold.co/60/0F172A/D4AF37?text=CLUB',
+            'default': 'https://placehold.co/60/0F172A/D4AF37?text=TEAM'
+        };
+
+        const DEFAULT_CLUB_LOGO = 'https://placehold.co/60/0F172A/D4AF37?text=CLUB';
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+                loadMyTeams();
+                loadMyClubs();
+            } else {
+                alert("กรุณาเข้าสู่ระบบ");
+                window.location.href = "index.html";
+            }
+        });
+
+        // SWITCH MODE
+        window.switchMode = (mode) => {
+            currentMode = mode;
+            document.getElementById('btnTeamMode').classList.toggle('active', mode === 'team');
+            document.getElementById('btnClubMode').classList.toggle('active', mode === 'club');
+            
+            document.getElementById('teamView').style.display = mode === 'team' ? 'block' : 'none';
+            document.getElementById('clubView').style.display = mode === 'club' ? 'block' : 'none';
+            
+            if (mode === 'team') loadMyTeams();
+            else loadMyClubs();
+        };
+
+        // ==================== TEAM FUNCTIONS ====================
+        async function loadMyTeams() {
+            const list = document.getElementById('teamListContainer');
+            try {
+                const q = query(collection(db, "teams"), where("managerId", "==", currentUser.uid));
+                const snapshot = await getDocs(q);
+                
+                myTeams = [];
+                list.innerHTML = '';
+
+                if (snapshot.empty) {
+                    list.innerHTML = `<div class="empty-state">
+                        <i class="fa-solid fa-users"></i>
+                        <p>คุณยังไม่ได้สร้างทีม</p>
+                    </div>`;
+                    return;
+                }
+
+                snapshot.forEach(docSnap => {
+                    const t = docSnap.data();
+                    const tId = docSnap.id;
+                    myTeams.push({id: tId, ...t});
+                    const logoUrl = t.logo || DEFAULT_LOGOS[t.game] || DEFAULT_LOGOS['default'];
+
+                    list.innerHTML += `
+                        <div class="team-card animate__animated animate__fadeInUp" onclick="openEditor('${tId}')">
+                            <img src="${logoUrl}" class="tc-img" onerror="this.src='${DEFAULT_LOGOS['default']}'">
+                            <div class="tc-info">
+                                <div class="tc-name">${t.teamName}</div>
+                                <div class="tc-meta">
+                                    <span>${t.tag}</span>
+                                    <span>•</span>
+                                    <span>${t.game || 'RoV'}</span>
+                                </div>
+                            </div>
+                            <div style="color:#CBD5E1;"><i class="fa-solid fa-chevron-right"></i></div>
+                        </div>
+                    `;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        window.updateLogoPreview = () => {
+            const url = document.getElementById('teamLogo').value.trim();
+            const game = document.getElementById('teamGame').value;
+            const previewImg = document.getElementById('logoPreviewImg');
+            const placeholder = document.getElementById('logoPlaceholder');
+            
+            if (url) {
+                previewImg.src = url;
+                previewImg.style.display = 'block';
+                placeholder.style.display = 'none';
+            } else {
+                previewImg.src = DEFAULT_LOGOS[game] || DEFAULT_LOGOS['default'];
+                previewImg.style.display = 'block';
+                placeholder.style.display = 'none';
+            }
+        };
+
+        window.openEditor = (tId = null) => {
+            document.getElementById('teamView').style.display = 'none';
+            document.getElementById('editorView').style.display = 'block';
+            
+            document.querySelectorAll('#editorView input[type="text"]').forEach(i => i.value = '');
+            document.getElementById('teamGame').value = 'RoV';
+            updateLogoPreview();
+            
+            if (tId) {
+                document.getElementById('editorTitle').innerText = "EDIT TEAM";
+                document.getElementById('btnSave').innerText = "UPDATE TEAM";
+                document.getElementById('btnDel').style.display = 'block';
+                document.getElementById('editDocId').value = tId;
+                const team = myTeams.find(t => t.id === tId);
+                if (team) fillForm(team);
+            } else {
+                document.getElementById('editorTitle').innerText = "CREATE TEAM";
+                document.getElementById('btnSave').innerText = "CREATE TEAM";
+                document.getElementById('btnDel').style.display = 'none';
+                document.getElementById('editDocId').value = '';
+            }
+        };
+
+        window.closeEditor = () => {
+            document.getElementById('teamView').style.display = 'block';
+            document.getElementById('editorView').style.display = 'none';
+        };
+
+        function fillForm(t) {
+            document.getElementById('teamName').value = t.teamName || '';
+            document.getElementById('teamTag').value = t.tag || '';
+            document.getElementById('teamLogo').value = t.logo || '';
+            document.getElementById('teamGame').value = t.game || 'RoV';
+            updateLogoPreview();
+
+            if (t.roster) {
+                const mainPlayers = t.roster.filter(p => p.role !== 'Sub');
+                mainPlayers.forEach((p, i) => {
+                    if (i < 5) {
+                        document.getElementById(`p${i+1}_ign`).value = p.ign || '';
+                        document.getElementById(`p${i+1}_uid`).value = p.uid || '';
+                    }
+                });
+                const subPlayers = t.roster.filter(p => p.role === 'Sub');
+                subPlayers.forEach((p, i) => {
+                    if (i < 3) {
+                        document.getElementById(`s${i+1}_ign`).value = p.ign || '';
+                        document.getElementById(`s${i+1}_uid`).value = p.uid || '';
+                    }
+                });
+            }
+        }
+
+        window.saveTeam = async () => {
+            const btn = document.getElementById('btnSave');
+            const docId = document.getElementById('editDocId').value;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> SAVING...';
+            btn.disabled = true;
+
+            let roster = [];
+            for(let i=1; i<=5; i++) {
+                const ign = document.getElementById(`p${i}_ign`).value.trim();
+                const uid = document.getElementById(`p${i}_uid`).value.trim();
+                if(ign) roster.push({ ign, uid, role: i===1?'Captain':'Member', position:'Main' });
+            }
+            for(let i=1; i<=3; i++) {
+                const ign = document.getElementById(`s${i}_ign`).value.trim();
+                const uid = document.getElementById(`s${i}_uid`).value.trim();
+                if(ign) roster.push({ ign, uid, role: 'Sub', position:`Sub ${i}` });
+            }
+
+            const game = document.getElementById('teamGame').value;
+            let logo = document.getElementById('teamLogo').value.trim();
+            if (!logo) logo = DEFAULT_LOGOS[game] || DEFAULT_LOGOS['default'];
+
+            const teamData = {
+                teamName: document.getElementById('teamName').value.trim(),
+                tag: document.getElementById('teamTag').value.trim(),
+                logo: logo,
+                game: game,
+                roster: roster,
+                managerId: currentUser.uid,
+                updatedAt: new Date().toISOString()
+            };
+
+            if(!teamData.teamName) {
+                alert("กรุณากรอกชื่อทีม");
+                btn.disabled = false;
+                btn.innerHTML = docId ? 'UPDATE TEAM' : 'CREATE TEAM';
+                return;
+            }
+
+            try {
+                if (docId) {
+                    await updateDoc(doc(db, "teams", docId), teamData);
+                } else {
+                    teamData.createdAt = new Date().toISOString();
+                    teamData.username = currentUser.email.split('@')[0];
+                    await addDoc(collection(db, "teams"), teamData);
+                }
+                
+                alert("บันทึกข้อมูลสำเร็จ!");
+                closeEditor();
+                loadMyTeams();
+            } catch (e) {
+                alert("Error: " + e.message);
+                console.error(e);
+            } finally {
+                btn.innerHTML = docId ? 'UPDATE TEAM' : 'CREATE TEAM';
+                btn.disabled = false;
+            }
+        };
+
+        window.deleteMyTeam = async () => {
+            const docId = document.getElementById('editDocId').value;
+            if(!docId) return;
+            
+            if(confirm("ยืนยันการลบทีมนี้? (ไม่สามารถกู้คืนได้)")) {
+                try {
+                    await deleteDoc(doc(db, "teams", docId));
+                    alert("ลบทีมเรียบร้อย");
+                    closeEditor();
+                    loadMyTeams();
+                } catch (e) {
+                    alert("เกิดข้อผิดพลาด: " + e.message);
+                }
+            }
+        };
+
+        // ==================== CLUB FUNCTIONS ====================
+        async function loadMyClubs() {
+            const list = document.getElementById('clubListContainer');
+            try {
+                const q = query(collection(db, "clubs"), where("managerId", "==", currentUser.uid));
+                const snapshot = await getDocs(q);
+                
+                myClubs = [];
+                list.innerHTML = '';
+
+                if (snapshot.empty) {
+                    list.innerHTML = `<div class="empty-state">
+                        <i class="fa-solid fa-building"></i>
+                        <p>คุณยังไม่ได้สร้างสังกัด</p>
+                    </div>`;
+                    return;
+                }
+
+                snapshot.forEach(docSnap => {
+                    const c = docSnap.data();
+                    const cId = docSnap.id;
+                    myClubs.push({id: cId, ...c});
+                    const logoUrl = c.logo || DEFAULT_CLUB_LOGO;
+                    const recruitingStatus = c.recruiting || 'open';
+                    const statusIcon = recruitingStatus === 'open' ? '🟢' : (recruitingStatus === 'closed' ? '🔴' : '🟡');
+
+                    list.innerHTML += `
+                        <div class="club-card animate__animated animate__fadeInUp" onclick="openClubEditor('${cId}')">
+                            <img src="${logoUrl}" class="club-img" onerror="this.src='${DEFAULT_CLUB_LOGO}'">
+                            <div class="tc-info">
+                                <div class="tc-name">${c.clubName}</div>
+                                <div class="tc-meta">
+                                    <span class="club-badge">${c.tag}</span>
+                                    <span>${statusIcon} ${c.game || 'Multi'}</span>
+                                </div>
+                            </div>
+                            <div style="color:#CBD5E1;"><i class="fa-solid fa-chevron-right"></i></div>
+                        </div>
+                    `;
+                });
+            } catch (e) { console.error(e); }
+        }
+
+        window.updateClubLogoPreview = () => {
+            const url = document.getElementById('clubLogo').value.trim();
+            const game = document.getElementById('clubGame').value;
+            const previewImg = document.getElementById('clubLogoPreviewImg');
+            const placeholder = document.getElementById('clubLogoPlaceholder');
+            
+            if (url) {
+                previewImg.src = url;
+                previewImg.style.display = 'block';
+                placeholder.style.display = 'none';
+            } else {
+                previewImg.src = DEFAULT_LOGOS[game] || DEFAULT_CLUB_LOGO;
+                previewImg.style.display = 'block';
+                placeholder.style.display = 'none';
+            }
+        };
+
+        window.openClubEditor = (cId = null) => {
+            document.getElementById('clubView').style.display = 'none';
+            document.getElementById('clubEditorView').style.display = 'block';
+            
+            // Reset form
+            document.getElementById('clubName').value = '';
+            document.getElementById('clubTag').value = '';
+            document.getElementById('clubLogo').value = '';
+            document.getElementById('clubGame').value = 'Multi';
+            document.getElementById('clubDesc').value = '';
+            document.getElementById('clubDiscord').value = '';
+            document.getElementById('clubFacebook').value = '';
+            document.getElementById('clubLine').value = '';
+            document.getElementById('clubWebsite').value = '';
+            document.getElementById('clubRecruiting').value = 'open';
+            document.getElementById('clubReq').value = '';
+            
+            updateClubLogoPreview();
+            
+            if (cId) {
+                document.getElementById('clubEditorTitle').innerText = "EDIT CLUB";
+                document.getElementById('btnSaveClub').innerText = "UPDATE CLUB";
+                document.getElementById('btnDelClub').style.display = 'block';
+                document.getElementById('editClubDocId').value = cId;
+                const club = myClubs.find(c => c.id === cId);
+                if (club) fillClubForm(club);
+            } else {
+                document.getElementById('clubEditorTitle').innerText = "CREATE CLUB";
+                document.getElementById('btnSaveClub').innerText = "CREATE CLUB";
+                document.getElementById('btnDelClub').style.display = 'none';
+                document.getElementById('editClubDocId').value = '';
+            }
+        };
+
+        window.closeClubEditor = () => {
+            document.getElementById('clubView').style.display = 'block';
+            document.getElementById('clubEditorView').style.display = 'none';
+        };
+
+        function fillClubForm(c) {
+            document.getElementById('clubName').value = c.clubName || '';
+            document.getElementById('clubTag').value = c.tag || '';
+            document.getElementById('clubLogo').value = c.logo || '';
+            document.getElementById('clubGame').value = c.game || 'Multi';
+            document.getElementById('clubDesc').value = c.description || '';
+            document.getElementById('clubDiscord').value = c.discord || '';
+            document.getElementById('clubFacebook').value = c.facebook || '';
+            document.getElementById('clubLine').value = c.line || '';
+            document.getElementById('clubWebsite').value = c.website || '';
+            document.getElementById('clubRecruiting').value = c.recruiting || 'open';
+            document.getElementById('clubReq').value = c.requirements || '';
+            updateClubLogoPreview();
+        }
+
+        window.saveClub = async () => {
+            const btn = document.getElementById('btnSaveClub');
+            const docId = document.getElementById('editClubDocId').value;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> SAVING...';
+            btn.disabled = true;
+
+            const game = document.getElementById('clubGame').value;
+            let logo = document.getElementById('clubLogo').value.trim();
+            if (!logo) logo = DEFAULT_LOGOS[game] || DEFAULT_CLUB_LOGO;
+
+            const clubData = {
+                clubName: document.getElementById('clubName').value.trim(),
+                tag: document.getElementById('clubTag').value.trim(),
+                logo: logo,
+                game: game,
+                description: document.getElementById('clubDesc').value.trim(),
+                discord: document.getElementById('clubDiscord').value.trim(),
+                facebook: document.getElementById('clubFacebook').value.trim(),
+                line: document.getElementById('clubLine').value.trim(),
+                website: document.getElementById('clubWebsite').value.trim(),
+                recruiting: document.getElementById('clubRecruiting').value,
+                requirements: document.getElementById('clubReq').value.trim(),
+                managerId: currentUser.uid,
+                updatedAt: new Date().toISOString()
+            };
+
+            if(!clubData.clubName) {
+                alert("กรุณากรอกชื่อสังกัด");
+                btn.disabled = false;
+                btn.innerHTML = docId ? 'UPDATE CLUB' : 'CREATE CLUB';
+                return;
+            }
+
+            try {
+                if (docId) {
+                    await updateDoc(doc(db, "clubs", docId), clubData);
+                } else {
+                    clubData.createdAt = new Date().toISOString();
+                    clubData.username = currentUser.email.split('@')[0];
+                    await addDoc(collection(db, "clubs"), clubData);
+                }
+                
+                alert("บันทึกสังกัดสำเร็จ!");
+                closeClubEditor();
+                loadMyClubs();
+            } catch (e) {
+                alert("Error: " + e.message);
+                console.error(e);
+            } finally {
+                btn.innerHTML = docId ? 'UPDATE CLUB' : 'CREATE CLUB';
+                btn.disabled = false;
+            }
+        };
+
+        window.deleteMyClub = async () => {
+            const docId = document.getElementById('editClubDocId').value;
+            if(!docId) return;
+            
+            if(confirm("ยืนยันการลบสังกัดนี้? (ไม่สามารถกู้คืนได้)")) {
+                try {
+                    await deleteDoc(doc(db, "clubs", docId));
+                    alert("ลบสังกัดเรียบร้อย");
+                    closeClubEditor();
+                    loadMyClubs();
+                } catch (e) {
+                    alert("เกิดข้อผิดพลาด: " + e.message);
+                }
+            }
+        };
+    </script>
+</body>
+</html>

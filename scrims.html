@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SCRIMS FINDER | PSL</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;800&family=Kanit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <style>
+        :root { --gold: #D4AF37; --navy: #0F172A; --bg: #F8FAFC; --white: #FFFFFF; --border: #E2E8F0; }
+        * { box-sizing: border-box; }
+        body { background: var(--bg); font-family: 'Kanit', sans-serif; color: var(--navy); padding-bottom: 100px; margin: 0; }
+
+        /* NAVBAR */
+        .navbar { background: rgba(255,255,255,0.95); padding: 15px 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; backdrop-filter: blur(10px); }
+        .brand { font-family: 'Rajdhani'; font-weight: 800; font-size: 1.5rem; } .brand span { color: var(--gold); }
+        .back-btn { text-decoration: none; color: #64748B; font-weight: 600; font-size: 0.9rem; }
+
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+
+        /* HEADER & FILTER */
+        .page-header { text-align: center; margin-bottom: 30px; }
+        .page-title { font-family: 'Rajdhani'; font-weight: 800; font-size: 2.5rem; margin-bottom: 5px; }
+        .page-sub { color: #64748B; }
+
+        .filter-bar { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 20px; }
+        .filter-btn { padding: 8px 20px; border: 1px solid var(--border); border-radius: 50px; background: white; color: #64748B; cursor: pointer; white-space: nowrap; font-weight: 700; font-family: 'Rajdhani'; transition: 0.2s; }
+        .filter-btn.active, .filter-btn:hover { background: var(--navy); color: white; border-color: var(--navy); }
+
+        /* POST BUTTON */
+        .fab-post {
+            position: fixed; bottom: 90px; right: 20px; 
+            background: var(--gold); color: var(--navy);
+            width: 60px; height: 60px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; box-shadow: 0 10px 25px rgba(212, 175, 55, 0.4);
+            cursor: pointer; transition: 0.3s; z-index: 90;
+        }
+        .fab-post:hover { transform: scale(1.1) rotate(90deg); }
+
+        /* SCRIM CARD */
+        .scrim-grid { display: grid; gap: 15px; }
+        
+        .scrim-card {
+            background: white; border-radius: 16px; padding: 20px;
+            border: 1px solid var(--border); box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+            display: flex; justify-content: space-between; align-items: center;
+            transition: 0.2s; position: relative; overflow: hidden;
+        }
+        .scrim-card:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        
+        .scrim-card::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+            background: var(--navy);
+        }
+        .scrim-card.RoV::before { background: #D4AF37; }
+        .scrim-card.Valorant::before { background: #ff4655; }
+        .scrim-card.PUBG::before { background: #f1c40f; }
+
+        .sc-info { display: flex; align-items: center; gap: 15px; }
+        .sc-logo { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid #F1F5F9; }
+        
+        .sc-time { font-family: 'Rajdhani'; font-weight: 800; font-size: 1.2rem; color: var(--navy); }
+        .sc-date { font-size: 0.75rem; color: #64748B; text-transform: uppercase; font-weight: 600; }
+        
+        .sc-meta { margin-left: 10px; }
+        .sc-team { font-weight: 700; font-size: 1rem; }
+        .sc-rank { font-size: 0.8rem; color: #64748B; background: #F1F5F9; padding: 2px 8px; border-radius: 4px; display: inline-block; margin-top: 4px; }
+
+        .btn-contact {
+            background: var(--navy); color: white; border: none;
+            padding: 8px 16px; border-radius: 8px; font-weight: 700;
+            cursor: pointer; font-family: 'Rajdhani'; transition: 0.2s;
+        }
+        .btn-contact:hover { background: var(--gold); color: var(--navy); }
+
+        /* MODAL */
+        .modal { position: fixed; inset: 0; background: rgba(15,23,42,0.9); z-index: 2000; display: none; justify-content: center; align-items: center; padding: 20px; }
+        .modal-box { background: white; width: 100%; max-width: 450px; padding: 30px; border-radius: 20px; position: relative; }
+        
+        .form-group { margin-bottom: 15px; }
+        .label { display: block; font-weight: 700; margin-bottom: 5px; font-size: 0.9rem; }
+        .input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-family: 'Kanit'; }
+        .btn-submit { width: 100%; background: var(--gold); border: none; padding: 14px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+
+        /* BOTTOM NAV */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255,255,255,0.95); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 12px 0; z-index: 100; backdrop-filter: blur(10px); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #94A3B8; text-decoration: none; font-size: 0.7rem; }
+        .nav-item i { font-size: 1.4rem; margin-bottom: 4px; }
+        .nav-item.active { color: var(--navy); }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand">PSL <span>SCRIMS</span></div>
+        <a href="index.html" class="back-btn"><i class="fa-solid fa-house"></i> HOME</a>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">FIND SCRIMS</h1>
+            <p class="page-sub">ค้นหาทีมซ้อม หรือลงประกาศหาคู่ซ้อมได้ตลอด 24 ชม.</p>
+        </div>
+
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterScrims('all')">ALL GAMES</button>
+            <button class="filter-btn" onclick="filterScrims('RoV')">RoV</button>
+            <button class="filter-btn" onclick="filterScrims('Valorant')">Valorant</button>
+            <button class="filter-btn" onclick="filterScrims('PUBG')">PUBG</button>
+            <button class="filter-btn" onclick="filterScrims('MLBB')">MLBB</button>
+        </div>
+
+        <div id="scrimList" class="scrim-grid">
+            <div style="text-align:center; padding:40px; color:#94A3B8;">
+                <i class="fa-solid fa-circle-notch fa-spin"></i> Loading Scrims...
+            </div>
+        </div>
+    </div>
+
+    <div class="fab-post" onclick="openPostModal()">
+        <i class="fa-solid fa-plus"></i>
+    </div>
+
+    <div class="modal" id="postModal">
+        <div class="modal-box animate__animated animate__fadeInUp">
+            <div style="display:flex; justify-content:space-between; margin-bottom:20px;">
+                <h2 style="font-family:'Rajdhani'; font-weight:800; font-size:1.5rem;">POST REQUEST</h2>
+                <i class="fa-solid fa-xmark" style="cursor:pointer; font-size:1.5rem;" onclick="closeModal()"></i>
+            </div>
+
+            <div class="form-group">
+                <label class="label">Select Game</label>
+                <select id="sGame" class="input">
+                    <option value="RoV">Arena of Valor</option>
+                    <option value="Valorant">Valorant</option>
+                    <option value="PUBG">PUBG Mobile</option>
+                    <option value="MLBB">Mobile Legends</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="label">Date & Time</label>
+                <input type="datetime-local" id="sTime" class="input">
+            </div>
+
+            <div class="form-group">
+                <label class="label">Team Rank / Tier (Avg)</label>
+                <input type="text" id="sRank" class="input" placeholder="Ex. Conqueror / Radiant">
+            </div>
+
+            <div class="form-group">
+                <label class="label">Contact (Line / Discord)</label>
+                <input type="text" id="sContact" class="input" placeholder="Line ID or Discord Tag">
+            </div>
+
+            <div class="form-group">
+                <label class="label">Note</label>
+                <input type="text" id="sNote" class="input" placeholder="Ex. 5 Games, Bo3, No Stream">
+            </div>
+
+            <button class="btn-submit" onclick="submitScrim()">POST NOW</button>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <a href="index.html" class="nav-item"><i class="fa-solid fa-house"></i><span>Home</span></a>
+        <a href="tournaments.html" class="nav-item"><i class="fa-solid fa-trophy"></i><span>Tourney</span></a>
+        <a href="#" class="nav-item active"><i class="fa-solid fa-handshake-simple"></i><span>Scrims</span></a>
+        <a href="manager.html" class="nav-item"><i class="fa-solid fa-user-gear"></i><span>Manage</span></a>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyC450kePwL6FdVXUSVli0bEP3DdnQs0qzU",
+            authDomain: "psl-esport.firebaseapp.com",
+            projectId: "psl-esport",
+            storageBucket: "psl-esport.firebasestorage.app",
+            messagingSenderId: "225108570173",
+            appId: "1:225108570173:web:b6483c02368908f3783a54"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        
+        let currentUser = null;
+        let myTeamData = null;
+        let allScrims = [];
+
+        // 1. AUTH & TEAM DATA
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                // Get Team Info for Auto-fill
+                try {
+                    const snap = await getDoc(doc(db, "teams", user.uid));
+                    if(snap.exists()) myTeamData = snap.data();
+                } catch(e) {
+                    console.error("Error loading team data:", e);
+                }
+            }
+        });
+
+        // 2. LOAD SCRIMS (REAL-TIME)
+        const q = query(collection(db, "scrims"), orderBy("timestamp", "desc"));
+        onSnapshot(q, (snapshot) => {
+            allScrims = [];
+            snapshot.forEach(doc => allScrims.push({ id: doc.id, ...doc.data() }));
+            renderScrims(allScrims);
+        });
+
+        // 3. RENDER FUNCTION
+        window.renderScrims = (data) => {
+            const list = document.getElementById('scrimList');
+            list.innerHTML = '';
+
+            if (data.length === 0) {
+                list.innerHTML = '<div style="text-align:center; padding:40px; color:#94A3B8;">No scrim requests yet. Be the first!</div>';
+                return;
+            }
+
+            data.forEach(s => {
+                const dateObj = new Date(s.time);
+                const timeStr = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const dateStr = dateObj.toLocaleDateString();
+                
+                // Use default logo if undefined or empty
+                const logoSrc = (s.logo && s.logo.trim() !== "") ? s.logo : "https://placehold.co/50?text=PSL";
+
+                list.innerHTML += `
+                    <div class="scrim-card ${s.game} animate__animated animate__fadeInUp">
+                        <div class="sc-info">
+                            <img src="${logoSrc}" class="sc-logo" onerror="this.src='https://placehold.co/50?text=Logo'">
+                            <div>
+                                <div class="sc-team">${s.teamName} <span style="font-size:0.7rem; color:#64748B;">(${s.game})</span></div>
+                                <div class="sc-rank"><i class="fa-solid fa-medal"></i> ${s.rank}</div>
+                                <div style="font-size:0.8rem; color:#64748B; margin-top:2px;">${s.note || ''}</div>
+                            </div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="sc-time">${timeStr}</div>
+                            <div class="sc-date">${dateStr}</div>
+                            <button class="btn-contact" onclick="copyContact('${s.contact}')">
+                                <i class="fa-regular fa-comment-dots"></i> CONTACT
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        };
+
+        // 4. FILTER
+        window.filterScrims = (game) => {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if(game === 'all') renderScrims(allScrims);
+            else renderScrims(allScrims.filter(s => s.game === game));
+        };
+
+        // 5. POST ACTIONS
+        window.openPostModal = () => {
+            if(!currentUser) return alert("Please Login first!");
+            document.getElementById('postModal').style.display = 'flex';
+        };
+        window.closeModal = () => document.getElementById('postModal').style.display = 'none';
+
+        window.submitScrim = async () => {
+            const btn = document.querySelector('.btn-submit');
+            btn.innerHTML = 'POSTING...';
+            btn.disabled = true;
+
+            // ✅ FIX: เช็คค่า undefined ของ logo ก่อนส่ง
+            const teamLogo = (myTeamData && myTeamData.logo) ? myTeamData.logo : "";
+
+            const data = {
+                game: document.getElementById('sGame').value,
+                time: document.getElementById('sTime').value,
+                rank: document.getElementById('sRank').value,
+                contact: document.getElementById('sContact').value,
+                note: document.getElementById('sNote').value,
+                teamName: myTeamData ? myTeamData.teamName : "Unknown Team",
+                logo: teamLogo, // ใช้ค่าที่เช็คแล้ว
+                managerId: currentUser.uid,
+                timestamp: new Date().toISOString()
+            };
+
+            if(!data.time || !data.contact) {
+                alert("Please fill date and contact info");
+                btn.innerHTML = 'POST NOW';
+                btn.disabled = false;
+                return;
+            }
+
+            try {
+                await addDoc(collection(db, "scrims"), data);
+                alert("Scrim Request Posted!");
+                closeModal();
+            } catch (e) {
+                alert("Error: " + e.message);
+                console.error(e);
+            } finally {
+                btn.innerHTML = 'POST NOW';
+                btn.disabled = false;
+            }
+        };
+
+        window.copyContact = (txt) => {
+            navigator.clipboard.writeText(txt);
+            alert("Contact copied: " + txt);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>PSL - PROFESSIONAL SPORT LEAGUE</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;800&family=Kanit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <style>
+        /* === THEME VARIABLES === */
+        :root { --gold: #D4AF37; --navy: #0F172A; --bg: #F8FAFC; --white: #FFFFFF; --text-main: #1E293B; --text-sub: #64748B; --border: #E2E8F0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); font-family: 'Kanit', sans-serif; color: var(--text-main); padding-bottom: 110px; overflow-x: hidden; }
+        a { text-decoration: none; color: inherit; transition: 0.2s; }
+        img { display: block; max-width: 100%; }
+
+        /* === NAVBAR & PROFILE === */
+        .navbar { background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 15px 20px; position: sticky; top: 0; z-index: 1000; display: flex; justify-content: space-between; align-items: center; }
+        .brand { font-family: 'Rajdhani', sans-serif; font-weight: 800; font-size: 1.5rem; color: var(--navy); }
+        .brand span { color: var(--gold); }
+        .btn-discord { width: 40px; height: 40px; border-radius: 50%; background: #5865F2; color: white; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; box-shadow: 0 4px 10px rgba(88, 101, 242, 0.3); }
+
+        /* Profile Dropdown */
+        .profile-wrapper { position: relative; }
+        .profile-btn { cursor: pointer; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--gold); overflow: hidden; background: #eee; }
+        .profile-btn img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-dropdown { display: none; position: absolute; top: 50px; right: 0; background: white; width: 220px; padding: 10px; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); border: 1px solid #eee; z-index: 1001; }
+        .profile-dropdown.active { display: block; animation: fadeIn 0.2s; }
+        .menu-header { text-align: center; padding-bottom: 10px; border-bottom: 1px solid #eee; margin-bottom: 5px; }
+        .menu-item { padding: 12px; cursor: pointer; display: flex; gap: 12px; align-items: center; transition: 0.2s; border-radius: 8px; color: var(--text-main); font-weight: 500; font-size: 0.9rem; }
+        .menu-item:hover { background: #F1F5F9; color: var(--navy); }
+        .menu-item i { width: 20px; text-align: center; color: #94A3B8; }
+
+        /* HERO & GRID */
+        .hero { text-align: center; padding: 60px 20px 40px; }
+        .hero-tag { background: var(--navy); color: var(--gold); padding: 5px 15px; border-radius: 50px; font-family: 'Rajdhani'; font-weight: 700; font-size: 0.9rem; display: inline-block; margin-bottom: 15px; }
+        .hero h1 { font-family: 'Rajdhani'; font-weight: 900; font-size: 3.5rem; line-height: 1; color: var(--navy); margin-bottom: 10px; }
+        .hero p { color: var(--text-sub); max-width: 500px; margin: 0 auto; font-size: 0.95rem; }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .dash-card { background: var(--white); border: 1px solid var(--border); border-radius: 20px; padding: 25px 15px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.02); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 160px; position: relative; overflow: hidden; }
+        .dash-card:active { transform: scale(0.98); }
+        .dash-card i { font-size: 2rem; color: var(--navy); margin-bottom: 10px; }
+        .dash-title { font-family: 'Rajdhani'; font-weight: 800; font-size: 1.1rem; color: var(--navy); }
+        .dash-sub { font-size: 0.8rem; color: var(--text-sub); }
+        .dash-card.highlight { background: var(--navy); border-color: var(--navy); }
+        .dash-card.highlight i { color: var(--gold); }
+        .dash-card.highlight .dash-title { color: white; }
+        .dash-card.highlight .dash-sub { color: rgba(255,255,255,0.6); }
+
+        .roadmap-btn { background: var(--white); border: 1px solid var(--border); border-radius: 20px; padding: 20px; display: flex; align-items: center; gap: 20px; box-shadow: 0 10px 30px -10px rgba(0,0,0,0.05); margin-bottom: 40px; }
+        .rm-icon { width: 50px; height: 50px; background: #FFFBEB; color: var(--gold); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+
+        /* RANKING */
+        .stats-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { .stats-grid { grid-template-columns: 1fr; } }
+        .card { background: var(--white); border-radius: 20px; padding: 25px; border: 1px solid var(--border); box-shadow: 0 4px 20px rgba(0,0,0,0.03); }
+        .card-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .card-title { font-family: 'Rajdhani'; font-weight: 800; font-size: 1.2rem; display: flex; gap: 10px; align-items: center; color: var(--navy); }
+        .rank-tabs { display: flex; gap: 5px; background: #F1F5F9; padding: 4px; border-radius: 8px; }
+        .r-tab { flex: 1; border: none; background: transparent; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 0.75rem; color: #64748B; cursor: pointer; transition: 0.2s; font-family: 'Rajdhani'; white-space: nowrap; }
+        .r-tab.active { background: var(--white); color: var(--navy); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .rank-list { list-style: none; padding: 0; margin: 0; }
+        .rank-item { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid #F1F5F9; }
+        .r-num { width: 30px; font-weight: 800; color: var(--text-sub); text-align: center; font-family: 'Rajdhani'; }
+        .r-num.top { color: var(--gold); font-size: 1.2rem; }
+        .r-info { flex: 1; display: flex; align-items: center; gap: 10px; margin-left: 10px; }
+        .r-img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); }
+        .r-pts { font-family: 'Rajdhani'; font-weight: 800; font-size: 1.1rem; color: var(--navy); text-align: right; min-width: 60px; }
+        .r-money { color: #10B981; }
+
+        /* AUTH MODAL - UPDATED */
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 2000; display: none; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+        .modal-box { background: var(--white); width: 90%; max-width: 450px; border-radius: 24px; padding: 30px; position: relative; max-height: 90vh; overflow-y: auto; }
+        .input-field { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-family: 'Kanit'; outline: none; margin-bottom: 10px; transition: 0.2s; }
+        .input-field:focus { border-color: var(--gold); }
+        .btn-main { width: 100%; padding: 12px; background: var(--navy); color: white; border: none; border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.2s; }
+        .btn-main:hover { background: var(--gold); color: var(--navy); }
+        
+        /* Account Type Selector */
+        .account-type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .type-card { 
+            border: 2px solid var(--border); border-radius: 12px; padding: 15px; 
+            text-align: center; cursor: pointer; transition: 0.2s; 
+            background: white; position: relative;
+        }
+        .type-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+        .type-card.selected { 
+            border-color: var(--navy); background: var(--navy); color: white;
+            box-shadow: 0 4px 12px rgba(15,23,42,0.2);
+        }
+        .type-card i { font-size: 1.5rem; margin-bottom: 5px; display: block; }
+        .type-card.selected i { color: var(--gold); }
+        .type-card .type-name { font-weight: 700; font-size: 0.9rem; font-family: 'Rajdhani'; }
+        .type-card .type-desc { font-size: 0.7rem; opacity: 0.7; margin-top: 2px; }
+        
+        .check-icon { 
+            position: absolute; top: 5px; right: 5px; 
+            color: var(--gold); font-size: 0.8rem; display: none;
+        }
+        .type-card.selected .check-icon { display: block; }
+
+        .auth-divider { 
+            display: flex; align-items: center; margin: 20px 0; 
+            color: var(--text-sub); font-size: 0.8rem;
+        }
+        .auth-divider::before, .auth-divider::after { 
+            content: ''; flex: 1; height: 1px; background: var(--border); 
+        }
+        .auth-divider span { padding: 0 15px; }
+
+        /* BOTTOM NAV */
+        .btm-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255,255,255,0.98); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 15px 0 calc(20px + env(safe-area-inset-bottom)) 0; backdrop-filter: blur(10px); z-index: 999; box-shadow: 0 -5px 20px rgba(0,0,0,0.05); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-sub); font-size: 0.85rem; font-weight: 700; text-decoration: none; transition: 0.2s; }
+        .nav-item i { font-size: 1.8rem; margin-bottom: 5px; transition: 0.2s; }
+        .nav-item.active { color: var(--navy); }
+        .nav-item.active i { color: var(--gold); transform: translateY(-3px); }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand">PSL <span>LEAGUE</span></div>
+        <div style="display:flex; align-items:center; gap:10px;">
+            <a href="https://discord.gg/mxkrm8eFfV" target="_blank" class="btn-discord">
+                <i class="fa-brands fa-discord"></i>
+            </a>
+            
+            <div id="navAuth">
+                <button onclick="openAuthModal()" style="padding:8px 20px; background:var(--navy); color:white; border:none; border-radius:8px; font-weight:700; cursor:pointer;">LOGIN</button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-tag">SEASON 2026</div>
+        <h1>BEYOND <span style="color:var(--gold)">GLORY</span></h1>
+        <p>The official platform for professional esports tournaments.</p>
+    </header>
+
+    <div class="container">
+        <div class="grid">
+            <a href="manager.html" class="dash-card highlight animate__animated animate__fadeInUp">
+                <i class="fa-solid fa-users-gear"></i>
+                <div class="dash-title">MY DASHBOARD</div>
+                <div class="dash-sub">Manage Club</div>
+            </a>
+            <a href="scrims.html" class="dash-card animate__animated animate__fadeInUp" style="animation-delay: 0.1s;">
+                <i class="fa-solid fa-handshake-simple"></i>
+                <div class="dash-title">FIND SCRIMS</div>
+                <div class="dash-sub">Practice Match</div>
+            </a>
+            <a href="tournaments.html" class="dash-card animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
+                <i class="fa-solid fa-trophy"></i>
+                <div class="dash-title">TOURNAMENTS</div>
+                <div class="dash-sub">Join Battle</div>
+            </a>
+            <a href="lineup-hub.html" class="dash-card animate__animated animate__fadeInUp" style="animation-delay: 0.3s;">
+                <i class="fa-solid fa-clipboard-list"></i>
+                <div class="dash-title">LINEUPS</div>
+                <div class="dash-sub">Participants</div>
+            </a>
+            <a href="bracket.html" class="dash-card animate__animated animate__fadeInUp" style="animation-delay: 0.4s;">
+                <i class="fa-solid fa-sitemap"></i>
+                <div class="dash-title">BRACKET</div>
+                <div class="dash-sub">Standings</div>
+            </a>
+            <a href="market.html" class="dash-card animate__animated animate__fadeInUp" style="animation-delay: 0.5s;">
+                <i class="fa-solid fa-people-arrows"></i>
+                <div class="dash-title">MARKET</div>
+                <div class="dash-sub">Transfer</div>
+            </a>
+        </div>
+
+        <a href="roadmap.html" class="roadmap-btn animate__animated animate__fadeInUp">
+            <div class="rm-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+            <div style="flex:1">
+                <div class="dash-title" style="font-size:1.3rem;">ROADMAP</div>
+                <div class="dash-sub">Season Timeline</div>
+            </div>
+            <i class="fa-solid fa-chevron-right" style="color:#CBD5E1;"></i>
+        </a>
+
+        <div class="stats-grid">
+            <div class="card">
+                <div class="card-header-row">
+                    <div class="card-title" id="rankTitle">
+                        <i class="fa-solid fa-ranking-star" style="color:var(--gold)"></i> CLUB RANKING
+                    </div>
+                    <div class="rank-tabs">
+                        <button class="r-tab active" id="tabClub" onclick="switchRank('club')">CLUBS</button>
+                        <button class="r-tab" id="tabMoney" onclick="switchRank('money')">EARNINGS</button>
+                    </div>
+                </div>
+                <ul class="rank-list" id="rankList"><li style="text-align:center; padding:20px; color:#94A3B8;">Loading...</li></ul>
+            </div>
+
+            <div class="card" style="display:flex; flex-direction:column; justify-content:center; text-align:center;">
+                <div style="font-size:0.8rem; font-weight:700; color:#64748B; letter-spacing:1px; margin-bottom:10px;">TOTAL PRIZE POOL</div>
+                <div style="font-family:'Rajdhani'; font-weight:800; font-size:3rem; color:var(--gold); line-height:1;" id="uiPrize">0</div>
+                <div style="height:1px; background:#E2E8F0; margin:30px 0;"></div>
+                <div style="display:flex; justify-content:space-around;">
+                    <div><div style="font-weight:800; font-size:1.5rem;" id="uiTeams">0</div><div style="font-size:0.7rem; color:#64748B;">TEAMS</div></div>
+                    <div><div style="font-weight:800; font-size:1.5rem;" id="uiMatches">0</div><div style="font-size:0.7rem; color:#64748B;">MATCHES</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUTH MODAL WITH ACCOUNT TYPE SELECTION -->
+    <div id="authModal" class="modal">
+        <div class="modal-box animate__animated animate__zoomIn">
+            <div style="text-align:center; margin-bottom:20px;">
+                <h2 id="authTitle" style="font-family:'Rajdhani'; font-weight:800; font-size:2rem; color:var(--navy);">LOGIN</h2>
+                <p style="color:var(--text-sub);" id="authSubtitle">เข้าสู่ระบบเพื่อใช้งาน</p>
+            </div>
+
+            <!-- Account Type Selection (Show only when registering) -->
+            <div id="accountTypeSection" style="display:none;">
+                <div class="auth-divider"><span>เลือกประเภทบัญชี</span></div>
+                <div class="account-type-grid">
+                    <div class="type-card selected" onclick="selectAccountType('user', this)" data-type="user">
+                        <i class="fa-solid fa-user"></i>
+                        <div class="check-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="type-name">USER</div>
+                        <div class="type-desc">ผู้ใช้ทั่วไป</div>
+                    </div>
+                    <div class="type-card" onclick="selectAccountType('player', this)" data-type="player">
+                        <i class="fa-solid fa-gamepad"></i>
+                        <div class="check-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="type-name">PLAYER</div>
+                        <div class="type-desc">ผู้เล่น/นักกีฬา</div>
+                    </div>
+                    <div class="type-card" onclick="selectAccountType('team', this)" data-type="team">
+                        <i class="fa-solid fa-users"></i>
+                        <div class="check-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="type-name">TEAM</div>
+                        <div class="type-desc">ทีมเล็ก/ตี้</div>
+                    </div>
+                    <div class="type-card" onclick="selectAccountType('club', this)" data-type="club">
+                        <i class="fa-solid fa-building"></i>
+                        <div class="check-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div class="type-name">CLUB</div>
+                        <div class="type-desc">สังกัด/องค์กร</div>
+                    </div>
+                </div>
+            </div>
+
+            <form id="authForm" onsubmit="handleAuth(event)">
+                <div id="authInputs">
+                    <input type="text" id="username" class="input-field" placeholder="Username / ID" required>
+                    <input type="password" id="password" class="input-field" placeholder="Password" required>
+                    
+                    <!-- Dynamic Fields based on account type -->
+                    <div id="dynamicFields"></div>
+                </div>
+                <button type="submit" id="authBtn" class="btn-main" style="margin-top:15px;">LOGIN</button>
+            </form>
+            
+            <div style="text-align:center; margin-top:20px; font-size:0.9rem; color:var(--text-sub);">
+                <span id="toggleText">ยังไม่มีบัญชี?</span>
+                <a href="#" id="toggleLink" onclick="toggleAuthMode()" style="color:var(--gold); font-weight:700;">สมัครสมาชิก</a>
+            </div>
+            
+            <i class="fa-solid fa-xmark" style="position:absolute; top:15px; right:15px; font-size:1.5rem; cursor:pointer;" onclick="closeAuthModal()"></i>
+        </div>
+    </div>
+
+    <div class="btm-nav">
+        <a href="#" class="nav-item active"><i class="fa-solid fa-house"></i><span>Home</span></a>
+        <a href="scrims.html" class="nav-item"><i class="fa-solid fa-handshake-simple"></i><span>Scrims</span></a>
+        <a href="tournaments.html" class="nav-item"><i class="fa-solid fa-trophy"></i><span>Tourney</span></a>
+        <a href="manager.html" class="nav-item"><i class="fa-solid fa-user-gear"></i><span>Manage</span></a>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, query, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyC450kePwL6FdVXUSVli0bEP3DdnQs0qzU",
+            authDomain: "psl-esport.firebaseapp.com",
+            projectId: "psl-esport",
+            storageBucket: "psl-esport.firebasestorage.app",
+            messagingSenderId: "225108570173",
+            appId: "1:225108570173:web:b6483c02368908f3783a54"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let isRegistering = false;
+        let selectedAccountType = 'user'; // Default
+        let allTeams = []; 
+
+        // --- AUTH & UI ---
+        window.openAuthModal = () => {
+            document.getElementById('authModal').style.display = 'flex';
+            // Reset to login mode when open
+            if (isRegistering) toggleAuthMode();
+        };
+        
+        window.closeAuthModal = () => document.getElementById('authModal').style.display = 'none';
+        window.toggleProfile = () => {
+            const menu = document.getElementById('profileMenu');
+            if (menu) menu.classList.toggle('active');
+        };
+
+        window.selectAccountType = (type, element) => {
+            selectedAccountType = type;
+            
+            // Update UI
+            document.querySelectorAll('.type-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            
+            // Update dynamic fields
+            updateDynamicFields(type);
+        };
+
+        function updateDynamicFields(type) {
+            const container = document.getElementById('dynamicFields');
+            container.innerHTML = '';
+            
+            if (type === 'club') {
+                container.innerHTML = `
+                    <input type="text" id="clubName" class="input-field" placeholder="ชื่อสังกัด (Club Name)" required>
+                    <input type="text" id="orgTag" class="input-field" placeholder="แท็กสั้นๆ (เช่น PSL)" required>
+                `;
+            } else if (type === 'team') {
+                container.innerHTML = `
+                    <input type="text" id="teamName" class="input-field" placeholder="ชื่อทีม (Team Name)" required>
+                    <input type="text" id="teamTag" class="input-field" placeholder="แท็กทีม (Tag)" required>
+                    <select id="teamGame" class="input-field" style="margin-bottom:10px;">
+                        <option value="">เลือกเกมหลัก</option>
+                        <option value="RoV">RoV</option>
+                        <option value="MLBB">MLBB</option>
+                        <option value="PUBG">PUBG Mobile</option>
+                        <option value="VALORANT">VALORANT</option>
+                        <option value="FC25">FC 25</option>
+                    </select>
+                `;
+            } else if (type === 'player') {
+                container.innerHTML = `
+                    <input type="text" id="playerIGN" class="input-field" placeholder="In-Game Name (IGN)" required>
+                    <input type="text" id="playerUID" class="input-field" placeholder="Game UID (ถ้ามี)">
+                    <select id="playerGame" class="input-field" style="margin-bottom:10px;">
+                        <option value="">เลือกเกมหลัก</option>
+                        <option value="RoV">RoV</option>
+                        <option value="MLBB">MLBB</option>
+                        <option value="PUBG">PUBG Mobile</option>
+                        <option value="VALORANT">VALORANT</option>
+                        <option value="FC25">FC 25</option>
+                    </select>
+                `;
+            }
+            // User ไม่ต้องการฟิลด์เพิ่ม
+        }
+
+        window.toggleAuthMode = () => {
+            isRegistering = !isRegistering;
+            const title = document.getElementById('authTitle');
+            const btn = document.getElementById('authBtn');
+            const toggleText = document.getElementById('toggleText');
+            const toggleLink = document.getElementById('toggleLink');
+            const typeSection = document.getElementById('accountTypeSection');
+            const subtitle = document.getElementById('authSubtitle');
+
+            if (isRegistering) {
+                title.innerText = "REGISTER";
+                btn.innerText = "สมัครสมาชิก";
+                btn.style.background = "var(--gold)";
+                btn.style.color = "var(--navy)";
+                toggleText.innerText = "มีบัญชีอยู่แล้ว?";
+                toggleLink.innerText = "เข้าสู่ระบบ";
+                typeSection.style.display = 'block';
+                subtitle.innerText = "เลือกประเภทบัญชีและกรอกข้อมูล";
+                
+                // Reset to user type
+                selectedAccountType = 'user';
+                document.querySelectorAll('.type-card').forEach(card => {
+                    card.classList.remove('selected');
+                    if (card.dataset.type === 'user') card.classList.add('selected');
+                });
+                updateDynamicFields('user');
+            } else {
+                title.innerText = "LOGIN";
+                btn.innerText = "เข้าสู่ระบบ";
+                btn.style.background = "var(--navy)";
+                btn.style.color = "white";
+                toggleText.innerText = "ยังไม่มีบัญชี?";
+                toggleLink.innerText = "สมัครสมาชิก";
+                typeSection.style.display = 'none';
+                subtitle.innerText = "เข้าสู่ระบบเพื่อใช้งาน";
+                document.getElementById('dynamicFields').innerHTML = '';
+            }
+        };
+
+        window.handleAuth = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('authBtn');
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value;
+
+            if (!user || !pass) {
+                alert("กรุณากรอกข้อมูลให้ครบถ้วน");
+                return;
+            }
+
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังดำเนินการ...';
+            btn.disabled = true;
+
+            try {
+                const fakeEmail = `${user}@psl.com`;
+                
+                if (isRegistering) {
+                    // Validate extra fields based on type
+                    let extraData = {};
+                    let collectionName = 'users';
+                    
+                    if (selectedAccountType === 'club') {
+                        const clubName = document.getElementById('clubName').value.trim();
+                        const orgTag = document.getElementById('orgTag').value.trim();
+                        if (!clubName || !orgTag) throw new Error("กรุณากรอกชื่อสังกัดและแท็ก");
+                        extraData = { clubName, tag: orgTag, type: 'club' };
+                        collectionName = 'clubs';
+                    } else if (selectedAccountType === 'team') {
+                        const teamName = document.getElementById('teamName').value.trim();
+                        const teamTag = document.getElementById('teamTag').value.trim();
+                        const game = document.getElementById('teamGame').value;
+                        if (!teamName || !teamTag) throw new Error("กรุณากรอกชื่อทีมและแท็ก");
+                        extraData = { teamName, tag: teamTag, game, type: 'team' };
+                        collectionName = 'teams';
+                    } else if (selectedAccountType === 'player') {
+                        const ign = document.getElementById('playerIGN').value.trim();
+                        const uid = document.getElementById('playerUID').value.trim();
+                        const game = document.getElementById('playerGame').value;
+                        if (!ign) throw new Error("กรุณากรอก In-Game Name");
+                        extraData = { ign, gameUid: uid, game, type: 'player' };
+                        collectionName = 'players';
+                    } else {
+                        // User
+                        extraData = { type: 'user' };
+                    }
+
+                    const cred = await createUserWithEmailAndPassword(auth, fakeEmail, pass);
+                    
+                    // Save to specific collection
+                    await setDoc(doc(db, collectionName, cred.user.uid), {
+                        username: user,
+                        email: fakeEmail,
+                        role: selectedAccountType,
+                        createdAt: new Date().toISOString(),
+                        ...extraData
+                    });
+
+                    // Also save to users collection for general reference
+                    await setDoc(doc(db, "users", cred.user.uid), {
+                        username: user,
+                        email: fakeEmail,
+                        role: selectedAccountType,
+                        type: selectedAccountType,
+                        createdAt: new Date().toISOString()
+                    });
+
+                    alert(`✅ สมัครสมาชิกเป็น ${selectedAccountType.toUpperCase()} สำเร็จ!`);
+                    window.location.reload();
+                    
+                } else {
+                    // Login mode
+                    await signInWithEmailAndPassword(auth, fakeEmail, pass);
+                    closeAuthModal();
+                }
+                
+            } catch (err) {
+                let errorMsg = err.message;
+                if (errorMsg.includes("auth/email-already-in-use")) errorMsg = "Username นี้ถูกใช้งานแล้ว";
+                if (errorMsg.includes("auth/invalid-credential")) errorMsg = "Username หรือ Password ไม่ถูกต้อง";
+                if (errorMsg.includes("auth/weak-password")) errorMsg = "Password ต้องมีอย่างน้อย 6 ตัวอักษร";
+                alert("❌ " + errorMsg);
+            } finally {
+                btn.innerHTML = isRegistering ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+                btn.disabled = false;
+            }
+        };
+
+        window.logout = () => { 
+            if(confirm("ออกจากระบบ?")) signOut(auth).then(() => location.reload()); 
+        };
+
+        // AUTH LISTENER
+        onAuthStateChanged(auth, async (user) => {
+            const nav = document.getElementById('navAuth');
+            
+            if (user) {
+                let tempName = user.email ? user.email.split('@')[0] : "User";
+                let tempImg = `https://placehold.co/50?text=${tempName.charAt(0)}`;
+                let userRole = 'user';
+                
+                // Try to get user data from users collection
+                try {
+                    const userDoc = await getDoc(doc(db, "users", user.uid));
+                    if (userDoc.exists()) {
+                        const data = userDoc.data();
+                        userRole = data.role || 'user';
+                        tempName = data.username || tempName;
+                        if (data.clubName) tempName = data.clubName;
+                        if (data.teamName) tempName = data.teamName;
+                        if (data.ign) tempName = data.ign;
+                    }
+                } catch(e) { console.log(e); }
+
+                renderMenu(tempName, tempImg, userRole);
+            } else {
+                nav.innerHTML = `<button onclick="openAuthModal()" style="padding:8px 20px; background:var(--navy); color:white; border:none; border-radius:8px; font-weight:700; cursor:pointer;">LOGIN</button>`;
+            }
+        });
+
+        function renderMenu(name, img, role) {
+            const nav = document.getElementById('navAuth');
+            let manageLink = 'manager.html';
+            if (role === 'club') manageLink = 'manager.html?type=club';
+            else if (role === 'team') manageLink = 'manager.html?type=team';
+            
+            nav.innerHTML = `
+                <div class="profile-wrapper">
+                    <div class="profile-btn" onclick="toggleProfile()">
+                        <img src="${img}" onerror="this.src='https://placehold.co/50'">
+                    </div>
+                    <div class="profile-dropdown" id="profileMenu">
+                        <div class="menu-header">
+                            <b>${name}</b><br>
+                            <span style="font-size:0.75rem; color:var(--gold); text-transform:uppercase;">${role}</span>
+                        </div>
+                        <div class="menu-item" onclick="location.href='profile.html'"><i class="fa-solid fa-address-card"></i> โปรไฟล์</div>
+                        <div class="menu-item" onclick="location.href='${manageLink}'"><i class="fa-solid fa-users-gear"></i> จัดการทีม/สังกัด</div>
+                        ${role === 'admin' ? '<div class="menu-item" onclick="location.href=\'admin.html\'"><i class="fa-solid fa-user-shield"></i> แอดมิน</div>' : ''}
+                        <div class="menu-item" onclick="logout()" style="color:#EF4444;"><i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- FETCH DATA & RANKING ---
+        async function fetchContent() {
+            try {
+                // 1. Get Prize Pool
+                const tourQ = query(collection(db, "tournaments"));
+                const tourSnap = await getDocs(tourQ);
+                let totalPrize = 0;
+                tourSnap.forEach(doc => {
+                    const t = doc.data();
+                    let val = parseInt((t.prize || "0").toString().replace(/[^0-9]/g, ''));
+                    totalPrize += isNaN(val) ? 0 : val;
+                });
+                if(totalPrize === 0 && tourSnap.empty) totalPrize = 15000;
+
+                // 2. Get All Teams/Clubs for ranking
+                const teamQ = query(collection(db, "teams"));
+                const clubQ = query(collection(db, "clubs"));
+                
+                const [teamSnap, clubSnap] = await Promise.all([getDocs(teamQ), getDocs(clubQ)]);
+                
+                allTeams = [];
+                
+                teamSnap.forEach(doc => {
+                    const d = doc.data();
+                    allTeams.push({ 
+                        id: doc.id, 
+                        ...d, 
+                        points: d.clubPoints || 0,
+                        money: d.totalEarnings || 0,
+                        role: 'team'
+                    });
+                });
+                
+                clubSnap.forEach(doc => {
+                    const d = doc.data();
+                    allTeams.push({ 
+                        id: doc.id, 
+                        ...d, 
+                        points: d.clubPoints || 0,
+                        money: d.totalEarnings || 0,
+                        role: 'club',
+                        teamName: d.clubName || d.teamName
+                    });
+                });
+
+                document.getElementById('uiPrize').innerText = totalPrize.toLocaleString();
+                document.getElementById('uiTeams').innerText = allTeams.length;
+                document.getElementById('uiMatches').innerText = "150+";
+
+                window.switchRank('club');
+
+            } catch (e) { console.error(e); }
+        }
+
+        // --- RANKING SWITCHER LOGIC ---
+        window.switchRank = (type) => {
+            const list = document.getElementById('rankList');
+            const title = document.getElementById('rankTitle');
+            
+            document.getElementById('tabClub').classList.remove('active');
+            document.getElementById('tabMoney').classList.remove('active');
+            
+            let sortedList = [];
+            list.innerHTML = '';
+
+            if(type === 'club') {
+                document.getElementById('tabClub').classList.add('active');
+                title.innerHTML = '<i class="fa-solid fa-ranking-star" style="color:var(--gold)"></i> CLUB RANKING';
+                sortedList = allTeams.filter(t => t.role === 'club' || t.type === 'club').sort((a,b) => b.points - a.points);
+            } else {
+                document.getElementById('tabMoney').classList.add('active');
+                title.innerHTML = '<i class="fa-solid fa-trophy" style="color:#10B981"></i> PRIZE LEADERBOARD';
+                sortedList = allTeams.sort((a,b) => b.money - a.money);
+            }
+
+            if(sortedList.length === 0) {
+                list.innerHTML = '<li style="text-align:center; padding:20px; color:#94A3B8;">ไม่มีข้อมูล</li>';
+                return;
+            }
+
+            sortedList.slice(0, 10).forEach((t, i) => {
+                const valueDisplay = type === 'club' ? t.points : `<span class="r-money">฿${t.money.toLocaleString()}</span>`;
+                const img = t.logo || t.avatar || 'https://placehold.co/50';
+
+                list.innerHTML += `
+                    <li class="rank-item animate__animated animate__fadeInRight" style="animation-delay:${i*0.05}s">
+                        <div class="r-num ${i<3?'top':''}">${i+1}</div>
+                        <div class="r-info">
+                            <img src="${img}" class="r-img">
+                            <div>
+                                <a href="team.html?id=${t.id}" style="font-weight:700; color:var(--navy); display:block; text-decoration:none;">
+                                    ${t.teamName || t.username || 'Unknown'}
+                                </a>
+                                <span style="font-size:0.75rem; color:var(--text-sub); text-transform:uppercase;">${t.role || t.type || 'Team'}</span>
+                            </div>
+                        </div>
+                        <div class="r-pts">${valueDisplay}</div>
+                    </li>
+                `;
+            });
+        };
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const profileWrapper = document.querySelector('.profile-wrapper');
+            const menu = document.getElementById('profileMenu');
+            if (profileWrapper && !profileWrapper.contains(e.target) && menu) {
+                menu.classList.remove('active');
+            }
+        });
+
+        fetchContent();
+    </script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MANAGE TOURNAMENT | PSL</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Kanit:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --gold: #D4AF37; --navy: #0F172A; --bg: #F8FAFC; --white: #FFFFFF; --border: #E2E8F0; }
+        body { background: var(--bg); font-family: 'Kanit', sans-serif; color: var(--navy); padding-bottom: 50px; }
+
+        .navbar { background: var(--white); padding: 15px 30px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .brand { font-family: 'Rajdhani'; font-weight: 800; font-size: 1.5rem; } .brand span { color: var(--gold); }
+
+        .container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+        
+        .form-card { background: var(--white); border-radius: 16px; padding: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+        .form-title { font-family: 'Rajdhani'; font-weight: 800; font-size: 2rem; margin-bottom: 30px; border-bottom: 2px solid var(--border); padding-bottom: 15px; }
+
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .full { grid-column: 1 / -1; }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 700; margin-bottom: 8px; color: #64748B; font-size: 0.9rem; text-transform: uppercase; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-family: 'Kanit'; transition: 0.3s; background: #F8FAFC; }
+        input:focus, select:focus, textarea:focus { border-color: var(--gold); background: #fff; outline: none; }
+
+        .btn-submit {
+            width: 100%; padding: 15px; background: var(--navy); color: white; border: none; border-radius: 10px;
+            font-family: 'Rajdhani'; font-weight: 800; font-size: 1.2rem; cursor: pointer; transition: 0.3s;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn-submit:hover { background: var(--gold); color: var(--navy); }
+
+        .preview-box { width: 100%; height: 200px; background: #eee; border-radius: 10px; object-fit: cover; margin-top: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand">PSL <span>MANAGER</span></div>
+        <a href="admin.html" style="text-decoration:none; color:#64748B; font-weight:600;"><i class="fa-solid fa-xmark"></i> CANCEL</a>
+    </nav>
+
+    <div class="container">
+        <div class="form-card">
+            <h1 class="form-title" id="pageTitle">CREATE NEW TOURNAMENT</h1>
+            
+            <form id="tourForm" onsubmit="handleForm(event)">
+                <input type="hidden" id="tourId"> <div class="form-grid">
+                    <div class="form-group full">
+                        <label>Game Title</label>
+                        <select id="game" required onchange="autoImage()">
+                            <option value="">-- Select Game --</option>
+                            <option value="RoV">Arena of Valor</option>
+                            <option value="MLBB">Mobile Legends</option>
+                            <option value="Valorant">Valorant</option>
+                            <option value="PUBG">PUBG Mobile</option>
+                            <option value="FreeFire">Free Fire</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full">
+                        <label>Tournament Name</label>
+                        <input type="text" id="title" placeholder="Ex. PSL Challenger Season 1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="status">
+                            <option value="open">OPEN (เปิดรับสมัคร)</option>
+                            <option value="closed">CLOSED (ปิดรับสมัคร)</option>
+                            <option value="ongoing">ONGOING (กำลังแข่ง)</option>
+                            <option value="ended">ENDED (จบแล้ว)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="date" id="date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Prize Pool</label>
+                        <input type="text" id="prize" placeholder="Ex. 10,000 THB" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Entry Fee</label>
+                        <input type="text" id="fee" placeholder="Ex. Free / 299 THB" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Max Teams</label>
+                        <input type="number" id="maxTeams" value="32">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Current Teams (Auto)</label>
+                        <input type="number" id="currentTeams" value="0" readonly style="background:#eee; cursor:not-allowed;">
+                    </div>
+
+                    <div class="form-group full">
+                        <label>Cover Image URL</label>
+                        <input type="url" id="img" placeholder="https://..." onchange="preview()">
+                        <img id="imgPreview" class="preview-box">
+                    </div>
+
+                    <div class="form-group full">
+                        <label>Description / Rules</label>
+                        <textarea id="desc" rows="5" placeholder="รายละเอียดการแข่งขัน..."></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit" id="btnSave">
+                    <i class="fa-solid fa-floppy-disk"></i> SAVE TOURNAMENT
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, doc, getDoc, addDoc, updateDoc, collection } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyC450kePwL6FdVXUSVli0bEP3DdnQs0qzU",
+            authDomain: "psl-esport.firebaseapp.com",
+            projectId: "psl-esport",
+            storageBucket: "psl-esport.firebasestorage.app",
+            messagingSenderId: "225108570173",
+            appId: "1:225108570173:web:b6483c02368908f3783a54"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // 1. CHECK MODE (CREATE OR EDIT)
+        window.onload = async () => {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id');
+
+            if (id) {
+                // EDIT MODE
+                document.getElementById('pageTitle').innerText = "EDIT TOURNAMENT";
+                document.getElementById('btnSave').innerHTML = '<i class="fa-solid fa-pen-to-square"></i> UPDATE CHANGES';
+                document.getElementById('tourId').value = id;
+                await loadData(id);
+            }
+        };
+
+        // 2. LOAD DATA FOR EDIT
+        async function loadData(id) {
+            try {
+                const docSnap = await getDoc(doc(db, "tournaments", id));
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    
+                    // Fill Fields
+                    ['game', 'title', 'status', 'date', 'prize', 'fee', 'maxTeams', 'currentTeams', 'img', 'desc'].forEach(key => {
+                        if(document.getElementById(key)) document.getElementById(key).value = data[key] || '';
+                    });
+                    
+                    preview(); // Show Image
+                } else {
+                    alert("Tournament not found!");
+                    window.location.href = 'admin.html';
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // 3. SAVE FUNCTION (HANDLE CREATE & UPDATE)
+        window.handleForm = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnSave');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> PROCESSING...';
+            btn.disabled = true;
+
+            const id = document.getElementById('tourId').value;
+            
+            const data = {
+                game: document.getElementById('game').value,
+                title: document.getElementById('title').value,
+                status: document.getElementById('status').value,
+                date: document.getElementById('date').value,
+                prize: document.getElementById('prize').value,
+                fee: document.getElementById('fee').value,
+                maxTeams: parseInt(document.getElementById('maxTeams').value),
+                // currentTeams ไม่ควรอัปเดตจากฟอร์มถ้าสร้างใหม่
+                img: document.getElementById('img').value,
+                desc: document.getElementById('desc').value,
+                timestamp: new Date().toISOString()
+            };
+
+            // ถ้าสร้างใหม่ ให้เริ่มทีมที่ 0
+            if (!id) data.currentTeams = 0;
+
+            try {
+                if (id) {
+                    // Update Existing
+                    await updateDoc(doc(db, "tournaments", id), data);
+                    alert("Tournament Updated Successfully!");
+                } else {
+                    // Create New
+                    await addDoc(collection(db, "tournaments"), data);
+                    alert("New Tournament Created!");
+                }
+                window.location.href = 'admin.html';
+            } catch (e) {
+                console.error(e);
+                alert("Error: " + e.message);
+                btn.disabled = false;
+                btn.innerHTML = 'RETRY';
+            }
+        };
+
+        // UTILS
+        window.autoImage = () => {
+            const game = document.getElementById('game').value;
+            const imgInput = document.getElementById('img');
+            const defaults = {
+                'RoV': 'https://wallpapers.com/images/hd/arena-of-valor-background-985t6x2b5q6t4y6x.jpg',
+                'Valorant': 'https://images.hdqwalls.com/wallpapers/valorant-game-art-4k-2b.jpg',
+                'PUBG': 'https://wallpapers.com/images/hd/pubg-mobile-4k-battle-royale-oy3m725287313j5e.jpg',
+                'MLBB': 'https://images.hdqwalls.com/wallpapers/mobile-legends-bang-bang-4k-2020-bm.jpg'
+            };
+            if(!imgInput.value && defaults[game]) {
+                imgInput.value = defaults[game];
+                preview();
+            }
+        }
+
+        window.preview = () => {
+            const url = document.getElementById('img').value;
+            const box = document.getElementById('imgPreview');
+            if(url) { box.src = url; box.style.display = 'block'; }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOURNAMENT LINEUPS | PSL</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;800&family=Kanit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    
+    <style>
+        :root { --gold: #D4AF37; --gold-light: #F9E79F; --navy: #0F172A; --bg: #F8FAFC; --white: #FFFFFF; --border: #E2E8F0; --success: #10B981; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); font-family: 'Kanit', sans-serif; color: var(--navy); padding-bottom: 100px; }
+
+        /* HERO SECTION */
+        .hero-section {
+            background: linear-gradient(135deg, var(--navy) 0%, #1e293b 100%);
+            padding: 40px 20px 70px;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .hero-section::before {
+            content: ''; position: absolute; top: -50%; right: -10%;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(212,175,55,0.15) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        .hero-title { 
+            font-family: 'Rajdhani'; font-weight: 800; font-size: 2.2rem; 
+            color: white; position: relative; z-index: 1;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .hero-title span { color: var(--gold); }
+        .hero-sub { 
+            color: rgba(255,255,255,0.7); font-size: 1rem; 
+            margin-top: 8px; position: relative; z-index: 1;
+        }
+        
+        /* STATS BAR - 3 COLUMNS */
+        .stats-bar {
+            display: flex; justify-content: center; gap: 50px;
+            margin-top: 25px; position: relative; z-index: 1;
+            flex-wrap: wrap;
+        }
+        .stat-item { text-align: center; min-width: 80px; }
+        .stat-num { 
+            font-family: 'Rajdhani'; font-weight: 800; font-size: 2rem; 
+            color: var(--gold); line-height: 1;
+        }
+        .stat-label { 
+            font-size: 0.7rem; color: rgba(255,255,255,0.6); 
+            text-transform: uppercase; letter-spacing: 1px; margin-top: 5px;
+            font-weight: 600;
+        }
+
+        .navbar { 
+            background: rgba(255,255,255,0.98); padding: 15px 20px; 
+            border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; 
+            display: flex; justify-content: space-between; align-items: center;
+            backdrop-filter: blur(10px);
+        }
+        .brand { font-family: 'Rajdhani'; font-weight: 800; font-size: 1.5rem; } 
+        .brand span { color: var(--gold); }
+        .back-btn { 
+            text-decoration: none; color: #64748B; font-weight: 600; 
+            font-size: 0.9rem; padding: 8px 15px; border-radius: 20px;
+            transition: 0.2s; border: 1px solid transparent;
+        }
+        .back-btn:hover { background: #F1F5F9; border-color: var(--border); color: var(--navy); }
+
+        .container { max-width: 900px; margin: -40px auto 0; padding: 0 20px; position: relative; z-index: 10; }
+
+        /* FILTER TABS */
+        .filter-container {
+            background: white; padding: 20px; border-radius: 16px;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1);
+            margin-bottom: 25px; border: 1px solid var(--border);
+        }
+        .filter-label { 
+            font-family: 'Rajdhani'; font-weight: 700; font-size: 0.85rem; 
+            color: #64748B; margin-bottom: 12px; display: block;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .filter-tabs { 
+            display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px;
+            scrollbar-width: none; -ms-overflow-style: none;
+        }
+        .filter-tabs::-webkit-scrollbar { display: none; }
+        .filter-btn { 
+            background: #F1F5F9; border: 2px solid transparent; 
+            padding: 10px 20px; border-radius: 25px; 
+            font-family: 'Rajdhani'; font-weight: 700; font-size: 0.9rem; 
+            color: #64748B; cursor: pointer; transition: 0.3s; 
+            white-space: nowrap; display: flex; align-items: center; gap: 8px;
+        }
+        .filter-btn:hover { background: #E2E8F0; transform: translateY(-2px); }
+        .filter-btn.active { 
+            background: var(--navy); color: var(--gold); 
+            border-color: var(--gold); box-shadow: 0 4px 15px rgba(15,23,42,0.3);
+        }
+
+        /* TOUR LIST */
+        .tour-list { display: flex; flex-direction: column; gap: 20px; }
+
+        /* TOUR CARD - ENHANCED */
+        .t-card { 
+            background: white; border-radius: 20px; border: 1px solid var(--border); 
+            padding: 0; display: flex; flex-direction: column;
+            transition: all 0.3s ease; cursor: pointer; position: relative; overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+        }
+        .t-card:hover { 
+            transform: translateY(-5px); 
+            border-color: var(--gold); 
+            box-shadow: 0 20px 40px -10px rgba(212,175,55,0.2);
+        }
+        .t-card-header {
+            display: flex; padding: 20px; gap: 20px; align-items: flex-start;
+        }
+        
+        .t-img-wrap { position: relative; flex-shrink: 0; }
+        .t-img { 
+            width: 90px; height: 90px; border-radius: 16px; object-fit: cover; 
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            border: 2px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .t-game-badge {
+            position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%);
+            background: var(--navy); color: var(--gold); 
+            padding: 4px 12px; border-radius: 20px;
+            font-size: 0.7rem; font-weight: 700; font-family: 'Rajdhani';
+            border: 2px solid white; white-space: nowrap;
+        }
+        
+        .t-info { flex: 1; min-width: 0; }
+        .t-name { 
+            font-family: 'Rajdhani'; font-weight: 800; font-size: 1.3rem; 
+            line-height: 1.2; margin-bottom: 12px; color: var(--navy);
+        }
+        
+        /* HIGHLIGHTS GRID (เงินรางวัล & วันแข่ง) */
+        .t-highlights {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px;
+            margin-bottom: 15px;
+        }
+        .highlight-item { display: flex; flex-direction: column; gap: 2px; }
+        .highlight-label { 
+            font-size: 0.75rem; color: #94A3B8; font-weight: 600;
+            text-transform: uppercase;
+            display: flex; align-items: center; gap: 5px;
+        }
+        .highlight-label i { font-size: 0.9rem; color: var(--gold); }
+        .highlight-value { 
+            font-weight: 700; font-size: 1rem; color: var(--navy);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .highlight-value.prize { color: var(--gold); font-family: 'Rajdhani'; font-size: 1.1rem; }
+        
+        .t-meta-footer {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-top: 12px; border-top: 1px dashed #E2E8F0;
+        }
+        .t-teams { 
+            font-size: 0.85rem; color: #64748B; display: flex; align-items: center; gap: 6px;
+        }
+        .t-teams i { color: var(--navy); }
+        .t-teams strong { color: var(--navy); margin-right: 3px; }
+        
+        .t-status-wrap { display: flex; align-items: center; gap: 10px; }
+        .t-status {
+            display: flex; flex-direction: column; align-items: center; gap: 3px;
+        }
+        .status-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: #CBD5E1; position: relative;
+        }
+        .status-dot.active { background: var(--success); box-shadow: 0 0 8px var(--success); }
+        .status-dot.upcoming { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+        .status-text { font-size: 0.65rem; font-weight: 700; color: #64748B; text-transform: uppercase; }
+        
+        .icon-arrow { 
+            color: #CBD5E1; font-size: 1.2rem; transition: 0.3s;
+            width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; margin-left: 5px;
+        }
+        .t-card:hover .icon-arrow { 
+            color: var(--gold); background: #FFFBEB; transform: translateX(5px);
+        }
+
+        /* PROGRESS BAR */
+        .t-progress-wrap {
+            padding: 0 20px 20px;
+        }
+        .progress-header {
+            display: flex; justify-content: space-between; font-size: 0.75rem;
+            color: #64748B; margin-bottom: 6px; font-weight: 600;
+            text-transform: uppercase;
+        }
+        .progress-bar {
+            height: 6px; background: #F1F5F9; border-radius: 10px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light));
+            border-radius: 10px; transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(212,175,55,0.3);
+        }
+        .progress-fill.full { background: var(--success); }
+
+        /* LOADING SKELETON */
+        .skeleton-card {
+            background: white; border-radius: 20px; height: 160px;
+            border: 1px solid var(--border);
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%; animation: shimmer 1.5s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center; padding: 60px 20px; color: #94A3B8;
+            background: white; border-radius: 20px; border: 2px dashed #E2E8F0;
+        }
+        .empty-state i { font-size: 3rem; margin-bottom: 15px; color: #CBD5E1; }
+        .empty-title { font-family: 'Rajdhani'; font-weight: 700; font-size: 1.3rem; color: var(--navy); margin-bottom: 5px; }
+
+        @media (max-width: 640px) {
+            .hero-title { font-size: 1.8rem; }
+            .stats-bar { gap: 30px; }
+            .t-card-header { padding: 15px; gap: 15px; }
+            .t-img { width: 70px; height: 70px; }
+            .t-name { font-size: 1.1rem; }
+            .t-highlights { grid-template-columns: 1fr; gap: 10px; }
+            .highlight-value { font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand">PSL <span>LINEUPS</span></div>
+        <a href="index.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> BACK</a>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <div class="hero-section">
+        <div class="hero-title">TOURNAMENT <span>LINEUPS</span></div>
+        <div class="hero-sub">Select tournament to view team details and participants</div>
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-num" id="statTotalTours">0</div>
+                <div class="stat-label">TOURNAMENTS</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num" id="statTotalPrize">0</div>
+                <div class="stat-label">TOTAL PRIZE (THB)</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-num" id="statTotalTeams">0</div>
+                <div class="stat-label">TEAMS JOINED</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        
+        <!-- FILTER -->
+        <div class="filter-container animate__animated animate__fadeInUp">
+            <div class="filter-label"><i class="fa-solid fa-filter" style="margin-right: 5px;"></i> SELECT GAME</div>
+            <div class="filter-tabs">
+                <button class="filter-btn active" onclick="filterGame('all', this)" data-filter="all">
+                    <i class="fa-solid fa-border-all"></i> ALL GAMES
+                </button>
+                <button class="filter-btn" onclick="filterGame('ROV', this)" data-filter="ROV">
+                    <i class="fa-solid fa-gamepad"></i> ROV
+                </button>
+                <button class="filter-btn" onclick="filterGame('VALORANT', this)" data-filter="VALORANT">
+                    <i class="fa-solid fa-crosshairs"></i> VALORANT
+                </button>
+                <button class="filter-btn" onclick="filterGame('PUBG', this)" data-filter="PUBG">
+                    <i class="fa-solid fa-parachute-box"></i> PUBG MOBILE
+                </button>
+                <button class="filter-btn" onclick="filterGame('FC25', this)" data-filter="FC25">
+                    <i class="fa-solid fa-futbol"></i> FC 25
+                </button>
+                <button class="filter-btn" onclick="filterGame('MLBB', this)" data-filter="MLBB">
+                    <i class="fa-solid fa-dragon"></i> MLBB
+                </button>
+            </div>
+        </div>
+
+        <!-- TOURNAMENT LIST -->
+        <div id="tourList">
+            <!-- Loading Skeleton -->
+            <div class="skeleton-card" style="margin-bottom: 15px;"></div>
+            <div class="skeleton-card" style="margin-bottom: 15px;"></div>
+            <div class="skeleton-card" style="margin-bottom: 15px;"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC450kePwL6FdVXUSVli0bEP3DdnQs0qzU",
+            authDomain: "psl-esport.firebaseapp.com",
+            projectId: "psl-esport",
+            storageBucket: "psl-esport.firebasestorage.app",
+            messagingSenderId: "225108570173",
+            appId: "1:225108570173:web:b6483c02368908f3783a54"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        
+        let allTournaments = [];
+        let currentFilter = 'ALL'; // แก้ตรงนี้: เริ่มต้นเป็น 'ALL' ตัวพิมพ์ใหญ่
+
+        async function loadTours() {
+            const list = document.getElementById('tourList');
+            try {
+                console.log("Loading tournaments..."); // Debug
+                const snapshot = await getDocs(collection(db, "tournaments"));
+                
+                allTournaments = [];
+                let totalTeams = 0;
+                let totalPrize = 0;
+                
+                console.log("Found docs:", snapshot.size); // Debug
+                
+                if(snapshot.empty) {
+                    list.innerHTML = `
+                        <div class="empty-state animate__animated animate__fadeIn">
+                            <i class="fa-solid fa-calendar-xmark"></i>
+                            <div class="empty-title">NO TOURNAMENTS FOUND</div>
+                            <div>There are no active tournaments at the moment</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                snapshot.forEach(doc => {
+                    const t = doc.data();
+                    t.id = doc.id;
+                    allTournaments.push(t);
+                    totalTeams += parseInt(t.currentTeams || 0);
+                    
+                    // Calculate total prize
+                    let prizeVal = parseInt((t.prize || "0").toString().replace(/[^0-9]/g, ''));
+                    totalPrize += isNaN(prizeVal) ? 0 : prizeVal;
+                    
+                    console.log("Loaded:", t.title, "Game:", t.game); // Debug
+                });
+
+                // Update stats
+                document.getElementById('statTotalTours').innerText = allTournaments.length;
+                document.getElementById('statTotalTeams').innerText = totalTeams.toLocaleString();
+                document.getElementById('statTotalPrize').innerText = totalPrize.toLocaleString();
+
+                renderTournaments();
+
+            } catch(e) { 
+                console.error("Error:", e); 
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-triangle-exclamation" style="color: #EF4444;"></i>
+                        <div class="empty-title">ERROR LOADING DATA</div>
+                        <div>Please try again later</div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderTournaments() {
+            const list = document.getElementById('tourList');
+            list.innerHTML = '';
+            
+            console.log("Rendering with filter:", currentFilter); // Debug
+            console.log("Total tournaments:", allTournaments.length); // Debug
+            
+            // แก้ตรงนี้: ใช้ toUpperCase() เปรียบเทียบทั้งคู่
+            const filtered = currentFilter === 'ALL' 
+                ? allTournaments 
+                : allTournaments.filter(t => {
+                    const gameName = (t.game || '').toUpperCase();
+                    const filterName = currentFilter.toUpperCase();
+                    console.log("Checking:", gameName, "vs", filterName, "Match:", gameName.includes(filterName)); // Debug
+                    return gameName.includes(filterName);
+                });
+            
+            console.log("Filtered count:", filtered.length); // Debug
+            
+            if(filtered.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state animate__animated animate__fadeIn">
+                        <i class="fa-solid fa-filter-circle-xmark"></i>
+                        <div class="empty-title">NO RESULTS</div>
+                        <div>No tournaments found for this game</div>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach((t, index) => {
+                const img = t.img || 'https://placehold.co/100';
+                const game = t.game || 'GAME';
+                const current = parseInt(t.currentTeams || 0);
+                const max = parseInt(t.maxTeams || 32);
+                const progress = Math.min((current / max) * 100, 100);
+                const isFull = current >= max;
+                
+                // Determine status
+                let statusClass = 'active';
+                let statusText = 'OPEN';
+                if (t.status === 'closed' || isFull) {
+                    statusClass = '';
+                    statusText = 'CLOSED';
+                } else if (t.status === 'upcoming') {
+                    statusClass = 'upcoming';
+                    statusText = 'UPCOMING';
+                }
+
+                // Format date
+                const dateStr = t.date || t.startDate || 'TBA';
+                const prizeStr = t.prize || 'TBA';
+
+                list.innerHTML += `
+                    <div class="t-card animate__animated animate__fadeInUp" onclick="location.href='tour-lineups.html?id=${t.id}'" style="animation-delay: ${index * 0.1}s">
+                        <div class="t-card-header">
+                            <div class="t-img-wrap">
+                                <img src="${img}" class="t-img" onerror="this.src='https://placehold.co/100'">
+                                <div class="t-game-badge">${game}</div>
+                            </div>
+                            <div class="t-info">
+                                <div class="t-name">${t.title}</div>
+                                
+                                <!-- เงินรางวัล & วันแข่งขัน -->
+                                <div class="t-highlights">
+                                    <div class="highlight-item">
+                                        <span class="highlight-label">
+                                            <i class="fa-solid fa-sack-dollar"></i> เงินรางวัล
+                                        </span>
+                                        <span class="highlight-value prize">${prizeStr}</span>
+                                    </div>
+                                    <div class="highlight-item">
+                                        <span class="highlight-label">
+                                            <i class="fa-regular fa-calendar-check"></i> วันแข่งขัน
+                                        </span>
+                                        <span class="highlight-value">${dateStr}</span>
+                                    </div>
+                                </div>
+
+                                <div class="t-meta-footer">
+                                    <div class="t-teams">
+                                        <i class="fa-solid fa-users"></i>
+                                        <span>ทีมที่เข้าร่วม <strong>${current}</strong> / ${max}</span>
+                                    </div>
+                                    <div class="t-status-wrap">
+                                        <div class="t-status">
+                                            <div class="status-dot ${statusClass}"></div>
+                                            <div class="status-text">${statusText}</div>
+                                        </div>
+                                        <div class="icon-arrow">
+                                            <i class="fa-solid fa-chevron-right"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="t-progress-wrap">
+                            <div class="progress-header">
+                                <span>Registration Progress</span>
+                                <span style="color: ${isFull ? 'var(--success)' : 'var(--gold)'}; font-weight: 700;">
+                                    ${isFull ? 'FULL' : Math.round(progress) + '%'}
+                                </span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill ${isFull ? 'full' : ''}" style="width: ${progress}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        window.filterGame = (game, btn) => {
+            // แก้ตรงนี้: ไม่ต้องใช้ toUpperCase() ซ้ำ เพราะส่งมาเป็นตัวพิมพ์ใหญ่แล้ว
+            currentFilter = game.toUpperCase();
+            
+            console.log("Filter changed to:", currentFilter); // Debug
+            
+            // Update UI
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            // Re-render
+            renderTournaments();
+        };
+
+        // โหลดข้อมูลเมื่อเปิดหน้า
+        loadTours();
+    </script>
+</body>
+</html>

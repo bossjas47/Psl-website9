@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TRANSFER MARKET | PSL Esports</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { 
+            --gold: #D4AF37; 
+            --navy: #0F172A; 
+            --bg: #F8FAFC; 
+            --white: #FFFFFF; 
+            --border: #E2E8F0;
+            --text-gray: #64748B;
+            --text-light: #94A3B8;
+            --font-head: 'Rajdhani', sans-serif;
+            --font-thai: 'Kanit', sans-serif;
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body { 
+            background: var(--bg); 
+            font-family: var(--font-thai); 
+            color: var(--navy); 
+            padding-bottom: 80px;
+            line-height: 1.5;
+            font-weight: 400;
+            font-size: 14px;
+        }
+
+        /* NAVBAR */
+        .navbar { 
+            background: var(--white); 
+            padding: 12px 16px; 
+            border-bottom: 1px solid var(--border); 
+            position: sticky; 
+            top: 0; 
+            z-index: 100; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .brand { 
+            font-family: var(--font-head); 
+            font-weight: 700; 
+            font-size: 1.4rem;
+            color: var(--navy);
+        } 
+        .brand span { color: var(--gold); }
+        .back-btn { 
+            text-decoration: none; 
+            color: var(--text-gray); 
+            font-weight: 400; 
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 16px; }
+
+        /* HEADER */
+        .market-header { 
+            text-align: center; 
+            margin-bottom: 20px;
+            padding: 16px 0;
+        }
+        .market-title { 
+            font-family: var(--font-head); 
+            font-weight: 700; 
+            font-size: 1.8rem;
+            color: var(--navy);
+            margin-bottom: 4px;
+        }
+        .market-subtitle {
+            color: var(--text-gray);
+            font-size: 13px;
+            font-weight: 300;
+        }
+
+        /* CUSTOM DROPDOWN - E-commerce Style */
+        .dropdown-container {
+            position: relative;
+            margin-bottom: 16px;
+        }
+        
+        .dropdown-trigger {
+            width: 100%;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: var(--font-thai);
+            font-size: 14px;
+        }
+        
+        .dropdown-trigger:hover {
+            border-color: var(--gold);
+        }
+        
+        .dropdown-trigger.active {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+        
+        .dropdown-label {
+            color: var(--text-gray);
+            font-size: 12px;
+            margin-bottom: 4px;
+            display: block;
+            font-weight: 400;
+        }
+        
+        .dropdown-value {
+            color: var(--navy);
+            font-weight: 500;
+        }
+        
+        .dropdown-icon {
+            color: var(--text-light);
+            transition: transform 0.3s;
+            font-size: 12px;
+        }
+        
+        .dropdown-trigger.active .dropdown-icon {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            z-index: 1000;
+            display: none;
+            overflow: hidden;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        
+        .dropdown-menu.show {
+            display: block;
+            animation: slideDown 0.2s ease;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dropdown-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s;
+            font-size: 14px;
+        }
+        
+        .dropdown-item:hover {
+            background: #f8fafc;
+        }
+        
+        .dropdown-item.selected {
+            background: #FFFBEB;
+            color: var(--gold);
+            font-weight: 500;
+        }
+        
+        .dropdown-item i {
+            width: 20px;
+            text-align: center;
+            color: var(--text-light);
+        }
+        
+        .dropdown-item.selected i {
+            color: var(--gold);
+        }
+
+        /* TABS */
+        .type-tabs { 
+            display: flex; 
+            background: var(--white); 
+            padding: 4px; 
+            border-radius: 8px; 
+            border: 1px solid var(--border); 
+            margin-bottom: 16px; 
+        }
+        .tab-btn { 
+            flex: 1; 
+            padding: 10px; 
+            border-radius: 6px; 
+            border: none; 
+            background: transparent; 
+            color: var(--text-gray); 
+            font-weight: 400; 
+            cursor: pointer; 
+            transition: all 0.2s; 
+            font-family: var(--font-thai); 
+            font-size: 13px;
+        }
+        .tab-btn.active { 
+            background: var(--navy); 
+            color: var(--white);
+            font-weight: 500;
+        }
+
+        /* FILTER CHIPS */
+        .filter-bar { 
+            display: flex; 
+            gap: 8px; 
+            overflow-x: auto; 
+            padding-bottom: 8px;
+            margin-bottom: 16px; 
+            scrollbar-width: none;
+        }
+        .filter-bar::-webkit-scrollbar { display: none; }
+        
+        .filter-chip { 
+            padding: 6px 14px; 
+            border: 1px solid var(--border); 
+            border-radius: 16px; 
+            background: var(--white); 
+            color: var(--text-gray); 
+            cursor: pointer; 
+            font-size: 13px; 
+            font-weight: 400;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .filter-chip.active { 
+            background: var(--navy); 
+            color: var(--white); 
+            border-color: var(--navy);
+        }
+
+        /* CARDS */
+        .market-grid { display: grid; gap: 12px; }
+        
+        .m-card { 
+            background: var(--white); 
+            border-radius: 12px; 
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+        
+        .m-card.LFT { border-left: 4px solid #10B981; }
+        .m-card.LFP { border-left: 4px solid var(--gold); }
+
+        .mc-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .mc-img-main { 
+            width: 48px; 
+            height: 48px; 
+            border-radius: 50%; 
+            object-fit: cover; 
+            border: 2px solid #f1f5f9;
+        }
+
+        .mc-info h3 {
+            font-family: var(--font-thai);
+            font-weight: 500;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .mc-badges {
+            display: flex;
+            gap: 6px;
+        }
+
+        .badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 400;
+        }
+        .badge-game { background: #dbeafe; color: #1e40af; }
+        .badge-rank { background: #f3e8ff; color: #7c3aed; }
+
+        .mc-body { padding: 12px 16px; }
+        
+        .mc-desc {
+            color: var(--text-gray);
+            font-size: 13px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .mc-specs {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+        .mc-specs-title {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+        .specs-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .spec-tag {
+            background: var(--white);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: var(--navy);
+        }
+
+        .mc-gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .gallery-img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .mc-footer {
+            padding: 12px 16px;
+            background: #fafafa;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-contact { 
+            background: var(--gold);
+            color: var(--navy);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 500;
+            font-family: var(--font-thai);
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* FLOATING BUTTON */
+        .fab-btn {
+            position: fixed;
+            bottom: 90px;
+            right: 16px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: var(--navy);
+            border: none;
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 90;
+        }
+
+        /* MODAL */
+        .modal-overlay { 
+            position: fixed; 
+            inset: 0; 
+            background: rgba(0,0,0,0.5); 
+            z-index: 2000; 
+            display: none; 
+            justify-content: flex-end;
+        }
+        
+        .modal-box { 
+            background: var(--white); 
+            width: 100%; 
+            max-width: 100%; 
+            height: 100%;
+            max-height: 100vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        
+        .modal-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: var(--white);
+            z-index: 10;
+        }
+        .modal-title {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .modal-body { padding: 20px; }
+
+        .form-group { margin-bottom: 20px; }
+        
+        .form-label { 
+            display: block; 
+            font-weight: 400; 
+            margin-bottom: 8px; 
+            font-size: 13px;
+            color: var(--text-gray);
+        }
+        
+        .form-input, .form-textarea { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid var(--border); 
+            border-radius: 8px; 
+            font-family: var(--font-thai);
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+        }
+
+        /* URL INPUTS */
+        .url-input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+        .url-input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: var(--font-thai);
+        }
+        .url-preview {
+            width: 40px;
+            height: 40px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+        }
+
+        .btn-submit { 
+            width: 100%; 
+            background: var(--gold); 
+            border: none; 
+            padding: 14px; 
+            border-radius: 8px;
+            color: var(--navy);
+            font-weight: 600;
+            font-family: var(--font-thai);
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        /* CHECKBOX */
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--navy);
+            cursor: pointer;
+        }
+        .checkbox-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--gold);
+        }
+
+        /* BOTTOM NAV */
+        .bottom-nav { 
+            position: fixed; 
+            bottom: 0; 
+            left: 0; 
+            width: 100%; 
+            background: var(--white); 
+            border-top: 1px solid var(--border); 
+            display: flex; 
+            justify-content: space-around; 
+            padding: 8px 0; 
+            z-index: 100; 
+        }
+        .nav-item { 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            color: var(--text-light); 
+            text-decoration: none; 
+            font-size: 11px;
+            font-weight: 400;
+            gap: 4px;
+        }
+        .nav-item i { font-size: 20px; }
+        .nav-item.active { color: var(--gold); }
+
+        .empty-state { 
+            text-align: center; 
+            padding: 60px 20px; 
+            color: var(--text-light); 
+        }
+        .empty-state i { font-size: 48px; margin-bottom: 16px; opacity: 0.3; }
+        .empty-state h3 {
+            font-weight: 400;
+            font-size: 16px;
+            color: var(--text-gray);
+            margin-bottom: 4px;
+        }
+        .empty-state p { font-size: 13px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand">PSL <span>MARKET</span></div>
+        <a href="#" class="back-btn"><i class="fa-solid fa-chevron-left"></i> ย้อนกลับ</a>
+    </nav>
+
+    <div class="container">
+        <div class="market-header">
+            <h1 class="market-title">TRANSFER MARKET</h1>
+            <p class="market-subtitle">ตลาดซื้อขายนักแข่ง และหาทีม</p>
+        </div>
+
+        <!-- CUSTOM DROPDOWNS -->
+        <div class="dropdown-container">
+            <span class="dropdown-label">ประเภทโพสต์</span>
+            <div class="dropdown-trigger" onclick="toggleDropdown('typeDropdown')">
+                <span class="dropdown-value" id="typeValue">ทีมหาผู้เล่น (LFP)</span>
+                <i class="fa-solid fa-chevron-down dropdown-icon"></i>
+            </div>
+            <div class="dropdown-menu" id="typeDropdown">
+                <div class="dropdown-item selected" onclick="selectOption('type', 'LFP', 'ทีมหาผู้เล่น (LFP)')">
+                    <i class="fa-solid fa-users"></i> ทีมหาผู้เล่น (LFP)
+                </div>
+                <div class="dropdown-item" onclick="selectOption('type', 'LFT', 'ผู้เล่นหาทีม (LFT)')">
+                    <i class="fa-solid fa-user"></i> ผู้เล่นหาทีม (LFT)
+                </div>
+            </div>
+            <input type="hidden" id="pType" value="LFP">
+        </div>
+
+        <div class="dropdown-container">
+            <span class="dropdown-label">เกม</span>
+            <div class="dropdown-trigger" onclick="toggleDropdown('gameDropdown')">
+                <span class="dropdown-value" id="gameValue">RoV</span>
+                <i class="fa-solid fa-chevron-down dropdown-icon"></i>
+            </div>
+            <div class="dropdown-menu" id="gameDropdown">
+                <div class="dropdown-item selected" onclick="selectOption('game', 'RoV', 'RoV')">
+                    <i class="fa-solid fa-gamepad"></i> RoV
+                </div>
+                <div class="dropdown-item" onclick="selectOption('game', 'Valorant', 'Valorant')">
+                    <i class="fa-solid fa-crosshairs"></i> Valorant
+                </div>
+                <div class="dropdown-item" onclick="selectOption('game', 'PUBG', 'PUBG Mobile')">
+                    <i class="fa-solid fa-parachute-box"></i> PUBG Mobile
+                </div>
+                <div class="dropdown-item" onclick="selectOption('game', 'MLBB', 'Mobile Legends')">
+                    <i class="fa-solid fa-mobile-screen"></i> Mobile Legends
+                </div>
+                <div class="dropdown-item" onclick="selectOption('game', 'FC25', 'EA FC25')">
+                    <i class="fa-solid fa-futbol"></i> EA FC25
+                </div>
+            </div>
+            <input type="hidden" id="pGame" value="RoV">
+        </div>
+
+        <!-- FILTER CHIPS -->
+        <div class="filter-bar">
+            <div class="filter-chip active" onclick="filterGame(this, 'All')">ทั้งหมด</div>
+            <div class="filter-chip" onclick="filterGame(this, 'RoV')">RoV</div>
+            <div class="filter-chip" onclick="filterGame(this, 'Valorant')">Valorant</div>
+            <div class="filter-chip" onclick="filterGame(this, 'PUBG')">PUBG</div>
+            <div class="filter-chip" onclick="filterGame(this, 'MLBB')">MLBB</div>
+        </div>
+
+        <div id="marketList" class="market-grid">
+            <!-- Cards will be rendered here -->
+        </div>
+    </div>
+
+    <button class="fab-btn" onclick="openModal()">
+        <i class="fa-solid fa-plus"></i>
+    </button>
+
+    <!-- POST MODAL -->
+    <div class="modal-overlay" id="postModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title">สร้างประกาศใหม่</div>
+                <button onclick="closeModal()" style="background: none; border: none; font-size: 20px; color: var(--text-gray);">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">ชื่อทีม / ชื่อผู้เล่น</label>
+                    <input type="text" class="form-input" placeholder="ระบุชื่อ" id="pName">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">แรงค์ / ตำแหน่ง</label>
+                    <input type="text" class="form-input" placeholder="เช่น Conqueror, Duelist" id="pRank">
+                </div>
+
+                <div class="form-group" id="reqGroup">
+                    <label class="form-label">ตำแหน่งที่ต้องการ (เลือกได้หลายตำแหน่ง)</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="Roamer"> Roamer
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="Jungler"> Jungler
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="Mid"> Mid
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="ADC"> ADC
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" value="Support"> Support
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">รายละเอียด</label>
+                    <textarea class="form-textarea" rows="3" placeholder="แนะนำตัวหรือรายละเอียดเพิ่มเติม..." id="pDesc"></textarea>
+                </div>
+
+                <!-- URL IMAGE INPUTS -->
+                <div class="form-group">
+                    <label class="form-label">รูปโปรไฟล์ (URL)</label>
+                    <div class="url-input-group">
+                        <input type="url" class="url-input" placeholder="https://..." id="pProfileUrl" onchange="previewImage(this.value, 'profilePreview')">
+                        <img id="profilePreview" class="url-preview" style="display: none;">
+                    </div>
+                </div>
+
+                <div class="form-group" id="teamImgGroup">
+                    <label class="form-label">รูปประสบการณ์ทีม (สูงสุด 2 รูป)</label>
+                    <div class="url-input-group">
+                        <input type="url" class="url-input team-exp" placeholder="รูปที่ 1" onchange="updatePreviews()">
+                    </div>
+                    <div class="url-input-group">
+                        <input type="url" class="url-input team-exp" placeholder="รูปที่ 2" onchange="updatePreviews()">
+                    </div>
+                    <div class="mc-gallery" id="teamPreview" style="margin-top: 10px;"></div>
+                </div>
+
+                <div class="form-group" id="playerImgGroup" style="display: none;">
+                    <label class="form-label">รูปประสบการณ์ส่วนตัว (สูงสุด 3 รูป)</label>
+                    <div class="url-input-group">
+                        <input type="url" class="url-input player-exp" placeholder="รูปที่ 1" onchange="updatePreviews()">
+                    </div>
+                    <div class="url-input-group">
+                        <input type="url" class="url-input player-exp" placeholder="รูปที่ 2" onchange="updatePreviews()">
+                    </div>
+                    <div class="url-input-group">
+                        <input type="url" class="url-input player-exp" placeholder="รูปที่ 3" onchange="updatePreviews()">
+                    </div>
+                    <div class="mc-gallery" id="playerPreview" style="margin-top: 10px;"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">ช่องทางติดต่อ</label>
+                    <input type="text" class="form-input" placeholder="Line ID, Discord, เบอร์โทร" id="pContact">
+                </div>
+
+                <button class="btn-submit" onclick="submitPost()">ลงประกาศ</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <a href="index.html" class="nav-item"><i class="fa-solid fa-house"></i>หน้าแรก</a>
+        <a href="tournaments.html" class="nav-item"><i class="fa-solid fa-trophy"></i>แข่งขัน</a>
+        <a href="market.html" class="nav-item active"><i class="fa-solid fa-store"></i>ตลาด</a>
+        <a href="profile.html" class="nav-item"><i class="fa-solid fa-user"></i>โปรไฟล์</a>
+    </div>
+
+    <script>
+        // Dropdown Functions
+        function toggleDropdown(id) {
+            const dropdown = document.getElementById(id);
+            const trigger = dropdown.previousElementSibling;
+            
+            // Close all others
+            document.querySelectorAll('.dropdown-menu').forEach(d => {
+                if (d.id !== id) {
+                    d.classList.remove('show');
+                    d.previousElementSibling.classList.remove('active');
+                }
+            });
+            
+            dropdown.classList.toggle('show');
+            trigger.classList.toggle('active');
+        }
+
+        function selectOption(type, value, display) {
+            document.getElementById(type + 'Value').textContent = display;
+            document.getElementById('p' + type.charAt(0).toUpperCase() + type.slice(1)).value = value;
+            
+            // Update UI
+            const dropdown = document.getElementById(type + 'Dropdown');
+            dropdown.querySelectorAll('.dropdown-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+            
+            // Close dropdown
+            dropdown.classList.remove('show');
+            dropdown.previousElementSibling.classList.remove('active');
+            
+            // Toggle form fields based on type
+            if (type === 'type') {
+                const isLFP = value === 'LFP';
+                document.getElementById('reqGroup').style.display = isLFP ? 'block' : 'none';
+                document.getElementById('teamImgGroup').style.display = isLFP ? 'block' : 'none';
+                document.getElementById('playerImgGroup').style.display = isLFP ? 'none' : 'block';
+            }
+        }
+
+        // Close dropdown when click outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.dropdown-container')) {
+                document.querySelectorAll('.dropdown-menu').forEach(d => {
+                    d.classList.remove('show');
+                    d.previousElementSibling.classList.remove('active');
+                });
+            }
+        });
+
+        // Image Preview Functions
+        function previewImage(url, previewId) {
+            const preview = document.getElementById(previewId);
+            if (url && url.includes('http')) {
+                preview.src = url;
+                preview.style.display = 'block';
+                preview.onerror = () => {
+                    preview.style.display = 'none';
+                };
+            }
+        }
+
+        function updatePreviews() {
+            const isLFP = document.getElementById('pType').value === 'LFP';
+            const inputs = document.querySelectorAll(isLFP ? '.team-exp' : '.player-exp');
+            const container = document.getElementById(isLFP ? 'teamPreview' : 'playerPreview');
+            
+            let html = '';
+            inputs.forEach(input => {
+                if (input.value && input.value.includes('http')) {
+                    html += `<img src="${input.value}" class="gallery-img" onerror="this.style.display='none'">`;
+                }
+            });
+            container.innerHTML = html;
+        }
+
+        // Filter Function
+        function filterGame(chip, game) {
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            // Filter logic here
+        }
+
+        // Modal Functions
+        function openModal() {
+            document.getElementById('postModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            document.getElementById('postModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function submitPost() {
+            alert('ลงประกาศสำเร็จ!');
+            closeModal();
+        }
+
+        // Render Sample Data
+        const sampleData = [
+            {
+                type: 'LFP',
+                game: 'RoV',
+                name: 'PSL Academy',
+                rank: 'Conqueror',
+                desc: 'รับสมัครผู้เล่นตำแหน่ง Roamer และ Support สำหรับแข่ง PSL Season 4',
+                profile: 'https://via.placeholder.com/100',
+                images: ['https://via.placeholder.com/150', 'https://via.placeholder.com/150'],
+                contact: 'Line: @pslrecruit'
+            }
+        ];
+
+        function render() {
+            const list = document.getElementById('marketList');
+            list.innerHTML = sampleData.map(p => `
+                <div class="m-card ${p.type}">
+                    <div class="mc-header">
+                        <img src="${p.profile}" class="mc-img-main">
+                        <div class="mc-info">
+                            <h3>${p.name}</h3>
+                            <div class="mc-badges">
+                                <span class="badge badge-game">${p.game}</span>
+                                <span class="badge badge-rank">${p.rank}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mc-body">
+                        <div class="mc-desc">${p.desc}</div>
+                        <div class="mc-gallery">
+                            ${p.images.map(img => `<img src="${img}" class="gallery-img">`).join('')}
+                        </div>
+                    </div>
+                    <div class="mc-footer">
+                        <span style="font-size: 12px; color: var(--text-light);">${p.contact}</span>
+                        <button class="btn-contact" onclick="alert('คัดลอก: ${p.contact}')">ติดต่อ</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        render();
+    </script>
+</body>
+</html>
